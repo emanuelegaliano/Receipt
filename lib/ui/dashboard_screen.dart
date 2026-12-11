@@ -127,20 +127,20 @@ class _TotalCard extends StatelessWidget {
           : l.percentVsMonth('${pct > 0 ? '+' : ''}$pct', monthPrep(prev), prev);
     }
 
-    return Card(
-      color: scheme.primaryContainer,
+    // Una card come le altre: l'accento sta solo sulla colonna del mese.
+    return Card.outlined(
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(l.spentThisMonth, style: text.labelLarge?.copyWith(color: scheme.onPrimaryContainer)),
+            Text(l.spentThisMonth, style: text.labelLarge?.copyWith(color: scheme.onSurfaceVariant)),
             const SizedBox(height: 4),
             Text(formatCents(context, total),
-                style: text.displaySmall?.copyWith(color: scheme.onPrimaryContainer, fontWeight: FontWeight.w600)),
+                style: text.displaySmall?.copyWith(color: scheme.onSurface, fontWeight: FontWeight.w600)),
             if (comparison != null) ...[
               const SizedBox(height: 2),
-              Text(comparison, style: text.bodyMedium?.copyWith(color: scheme.onPrimaryContainer)),
+              Text(comparison, style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
             ],
             if (byAccount.isNotEmpty) ...[
               const SizedBox(height: 16),
@@ -152,7 +152,7 @@ class _TotalCard extends StatelessWidget {
                     Chip(
                       avatar: Icon(accountIcon(account.kind), size: 18),
                       label: Text('${accountLabel(account, l)} ${formatCents(context, cents)}'),
-                      backgroundColor: scheme.surface.withValues(alpha: 0.6),
+                      backgroundColor: scheme.surfaceContainerHighest,
                       side: BorderSide.none,
                     ),
                 ],
@@ -169,7 +169,8 @@ class _TotalCard extends StatelessWidget {
   }
 }
 
-/// Colonne degli ultimi sei mesi: il mese scelto pieno, gli altri attenuati.
+/// Colonne degli ultimi sei mesi: il mese scelto nel colore di accento, gli
+/// altri grigi.
 /// Niente valori sulle colonne (il totale del mese è già scritto sopra):
 /// toccandone una si passa a quel mese.
 class _MonthsChart extends StatelessWidget {
@@ -181,7 +182,7 @@ class _MonthsChart extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
-    final ink = scheme.onPrimaryContainer;
+    final ink = scheme.onSurfaceVariant;
     final maxY = history.map((h) => h.$2).reduce(math.max).toDouble();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -239,7 +240,7 @@ class _MonthsChart extends StatelessWidget {
                       BarChartRodData(
                         toY: history[i].$2.toDouble(),
                         width: 20,
-                        color: ink.withValues(alpha: history[i].$1 == selected ? 1 : 0.3),
+                        color: history[i].$1 == selected ? scheme.primary : ink.withValues(alpha: 0.3),
                         borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
                       ),
                     ],

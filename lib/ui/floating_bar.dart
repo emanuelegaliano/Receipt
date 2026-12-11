@@ -119,8 +119,9 @@ class AddCircleButton extends StatelessWidget {
         fixedSize: const Size.square(FloatingNavBar.height),
         shape: const CircleBorder(),
         iconSize: 28,
-        backgroundColor: scheme.primaryContainer,
-        foregroundColor: scheme.onPrimaryContainer,
+        // Il + è l'accento pieno della schermata.
+        backgroundColor: scheme.primary,
+        foregroundColor: scheme.onPrimary,
         elevation: 3,
         shadowColor: scheme.shadow,
         side: BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.6)),
@@ -139,7 +140,8 @@ class _Tab extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final color = selected ? scheme.onSecondaryContainer : scheme.onSurfaceVariant;
+    // La scheda scelta: icona e scritta nel colore di accento, su una pillola grigia.
+    final color = selected ? scheme.primary : scheme.onSurfaceVariant;
     return Semantics(
       container: true,
       button: true,
@@ -153,7 +155,7 @@ class _Tab extends StatelessWidget {
             curve: Curves.easeOut,
             decoration: ShapeDecoration(
               shape: const StadiumBorder(),
-              color: selected ? scheme.secondaryContainer : scheme.secondaryContainer.withValues(alpha: 0),
+              color: selected ? scheme.surfaceContainerHighest : scheme.surfaceContainerHighest.withValues(alpha: 0),
             ),
           ),
           Material(
