@@ -16,6 +16,7 @@ import 'package:receipt_app/ui/dashboard_screen.dart';
 import 'package:receipt_app/ui/expense_form_screen.dart';
 import 'package:receipt_app/ui/expenses_screen.dart';
 import 'package:receipt_app/ui/floating_bar.dart';
+import 'package:receipt_app/ui/floating_top_bar.dart';
 import 'package:receipt_app/ui/home_shell.dart';
 import 'package:receipt_app/ui/trends_screen.dart';
 import 'package:receipt_app/ui/widgets.dart';
@@ -90,6 +91,14 @@ void main() {
     expect(appBarTitle('Movimenti'), findsOneWidget);
     expect(tilesInList(), findsWidgets);
     expect(find.byType(FloatingNavBar), findsNothing, reason: 'una pagina, non una scheda');
+    // Indietro in un cerchio sospeso; senza quadro la "i" non c'è e non resta
+    // una capsula vuota a destra.
+    final bar = find.descendant(of: find.byType(ExpensesScreen), matching: find.byType(FloatingAppBar));
+    expect(find.descendant(of: bar, matching: find.byType(FloatingActions)), findsOneWidget);
+    final circle = find.ancestor(of: find.byType(BackButton), matching: find.byType(FloatingActions));
+    expect(tester.getSize(circle), const Size(48, 48));
+    // Le spese di ogni giorno in una card.
+    expect(find.ancestor(of: tilesInList().first, matching: find.byType(Card)), findsOneWidget);
 
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
@@ -211,6 +220,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(ExpenseFormScreen), findsOneWidget);
     expect(find.text('Fotografa uno scontrino'), findsNothing);
+    // Il modulo comincia sotto la barra in alto, non ci finisce sotto.
+    final formBar = find.descendant(of: find.byType(ExpenseFormScreen), matching: find.byType(AppBar));
+    final formList = find.descendant(of: find.byType(ExpenseFormScreen), matching: find.byType(ListView)).first;
+    expect((tester.widget<ListView>(formList).padding! as EdgeInsets).top, greaterThanOrEqualTo(tester.getBottomLeft(formBar).dy));
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.byType(ExpenseFormScreen), findsNothing);
@@ -218,7 +231,7 @@ void main() {
   });
 
 
-  testWidgets('in fondo alle tre schede resta lo spazio della barra: l\'ultima card non ci finisce sotto', (tester) async {
+  testWidgets('in cima e in fondo alle tre schede resta lo spazio delle barre: le card non ci finiscono sotto', (tester) async {
     // Un telefono normale, 360 x 640.
     await pumpHome(tester, size: const Size(1080, 1920));
     final barTop = tester.getTopLeft(find.byType(FloatingNavBar)).dy;
@@ -228,6 +241,11 @@ void main() {
       await tester.pumpAndSettle();
       final list = tester.widget<ListView>(find.descendant(of: find.byType(screen), matching: find.byType(ListView)).first);
       expect((list.padding! as EdgeInsets).bottom, greaterThanOrEqualTo(640 - barTop + 8), reason: label);
+      // In cima lo stesso con la barra in alto: il contenuto parte sotto il titolo e ci scorre sotto, sfumando.
+      final appBar = find.descendant(of: find.byType(screen), matching: find.byType(AppBar));
+      expect((list.padding! as EdgeInsets).top, greaterThanOrEqualTo(tester.getBottomLeft(appBar).dy), reason: label);
+      expect(tester.widget<Scaffold>(find.ancestor(of: appBar, matching: find.byType(Scaffold)).first).extendBodyBehindAppBar, isTrue);
+      expect(find.ancestor(of: find.byType(ListView).first, matching: find.byType(EdgeFade)), findsWidgets);
     }
     await finish(tester);
   });

@@ -5,9 +5,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../app_services.dart';
+import '../ui/floating_sheet.dart';
 import '../ui/format.dart';
 import '../ui/l10n.dart';
 import '../update/update_ui.dart';
+import 'daily_art.dart';
 import 'painting.dart';
 
 /// Il quadro del giorno dietro [child], coperto da un velo del colore di
@@ -103,6 +105,9 @@ class PaintingPreview extends StatelessWidget {
 class PaintingInfoButton extends StatelessWidget {
   const PaintingInfoButton({super.key});
 
+  /// Se la "i" si vede: sfondo acceso e quadro di oggi arrivato.
+  static bool shownFor(DailyArt art) => art.enabled && art.painting != null && art.image != null;
+
   @override
   Widget build(BuildContext context) {
     final art = AppServices.of(context).art;
@@ -110,7 +115,7 @@ class PaintingInfoButton extends StatelessWidget {
       listenable: art,
       builder: (context, _) {
         final painting = art.painting, file = art.image;
-        if (!art.enabled || painting == null || file == null) return const SizedBox.shrink();
+        if (!shownFor(art) || painting == null || file == null) return const SizedBox.shrink();
         return IconButton(
           tooltip: context.l10n.paintingOfTheDay,
           icon: const Icon(Icons.info_outline),
@@ -152,11 +157,9 @@ Future<void> askDailyArtOnStart(BuildContext context) async {
 }
 
 Future<void> showPaintingInfo(BuildContext context, Painting painting, File file) {
-  return showModalBottomSheet<void>(
+  return showFloatingSheet<void>(
     context: context,
     isScrollControlled: true,
-    useSafeArea: true,
-    showDragHandle: true,
     builder: (context) => DraggableScrollableSheet(
       expand: false,
       initialChildSize: 0.9,

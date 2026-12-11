@@ -41,6 +41,11 @@ void main() {
     }
   }
 
+  test('icone della barra di stato scure in chiaro e chiare in scuro, anche con la barra in alto trasparente', () {
+    expect(appTheme(accentColors.first, Brightness.light).appBarTheme.systemOverlayStyle!.statusBarIconBrightness, Brightness.dark);
+    expect(appTheme(accentColors.first, Brightness.dark).appBarTheme.systemOverlayStyle!.statusBarIconBrightness, Brightness.light);
+  });
+
   test('il verde di partenza dà ancora un accento colorato', () {
     expect(gray(appColorScheme(accentColors.first, Brightness.light).primary), isFalse);
   });

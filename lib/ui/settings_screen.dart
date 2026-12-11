@@ -17,6 +17,8 @@ import '../screens/ocr_screen.dart';
 import '../security/lock_screens.dart';
 import '../update/update_ui.dart';
 import 'color_wheel.dart';
+import 'floating_bar.dart';
+import 'floating_top_bar.dart';
 import 'format.dart';
 import 'l10n.dart';
 import 'licenses.dart';
@@ -284,163 +286,217 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final db = AppServices.of(context).db;
-    final text = Theme.of(context).textTheme;
-    final scheme = Theme.of(context).colorScheme;
     final l = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: Text(l.settings)),
-      body: ListView(
-        children: [
-          ListTile(title: Text(l.sectionAppearance, style: text.titleSmall?.copyWith(color: scheme.primary))),
-          const _AppearancePicker(),
-          const _DailyArtTile(),
-          const Divider(),
-          ListTile(title: Text(l.sectionSecurity, style: text.titleSmall?.copyWith(color: scheme.primary))),
-          ListTile(
-            leading: const Icon(Icons.password),
-            title: Text(l.changePassword),
-            onTap: _changePassword,
-          ),
-          ListenableBuilder(
-            listenable: AppServices.of(context).lock,
-            builder: (context, _) {
-              final lock = AppServices.of(context).lock;
-              return SwitchListTile(
-                secondary: const Icon(Icons.fingerprint),
-                title: Text(l.biometricUnlock),
-                subtitle: Text(_biometricAvailable ? l.biometricKeepsPassword : l.biometricNone),
-                value: lock.biometricEnabled,
-                onChanged: _biometricAvailable || lock.biometricEnabled
-                    ? (v) => lock.setBiometric(v, reason: l.biometricPromptConfirm, cancel: l.biometricUsePassword)
-                    : null,
-              );
-            },
-          ),
-          const Divider(),
-          ListTile(title: Text(l.sectionReceipts, style: text.titleSmall?.copyWith(color: scheme.primary))),
-          ListTile(
-            title: Text(l.receiptLanguage),
-            subtitle: Text(l.receiptLanguageHint),
-            isThreeLine: true,
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: SegmentedButton<String>(
-              segments: [
-                ButtonSegment(value: 'it', label: Text(l.receiptLangItalian)),
-                ButtonSegment(value: 'en', label: Text(l.receiptLangEnglish)),
-              ],
-              selected: {_lang},
-              onSelectionChanged: (s) {
-                setState(() => _lang = s.first);
-                db.setSetting('receipt_lang', s.first);
-              },
-            ),
-          ),
-          ListTile(
-            leading: const Icon(Icons.document_scanner_outlined),
-            title: Text(l.tryReader),
-            subtitle: Text(l.tryReaderHint),
-            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const OcrScreen())),
-          ),
-          const Divider(),
-          ListTile(title: Text(l.sectionAccounts, style: text.titleSmall?.copyWith(color: scheme.primary))),
-          StreamBuilder<List<Account>>(
-            stream: db.watchAccounts(),
-            builder: (context, snap) => Column(
-              children: [
-                for (final a in snap.data ?? const <Account>[])
+      extendBodyBehindAppBar: true,
+      appBar: FloatingAppBar(title: l.settings),
+      body: EdgeFade(
+        // Il contesto dentro lo Scaffold: il suo padding in alto comprende la barra.
+        child: Builder(
+          builder: (context) => ListView(
+            padding: EdgeInsets.fromLTRB(16, topClearance(context), 16, bottomClearance(context)),
+            children: [
+              _Group(title: l.sectionAppearance, children: const [_AppearancePicker(), _DailyArtTile()]),
+              _Group(
+                title: l.sectionSecurity,
+                children: [
                   ListTile(
-                    leading: Icon(accountIcon(a.kind)),
-                    title: Text(accountLabel(a, l)),
-                    trailing: const Icon(Icons.edit_outlined),
-                    onTap: () => _editAccount(a),
+                    leading: const Icon(Icons.password),
+                    title: Text(l.changePassword),
+                    onTap: _changePassword,
                   ),
-                ListTile(
-                  leading: const Icon(Icons.add),
-                  title: Text(l.addAccount),
-                  onTap: () => _editAccount(null),
+                  ListenableBuilder(
+                    listenable: AppServices.of(context).lock,
+                    builder: (context, _) {
+                      final lock = AppServices.of(context).lock;
+                      return SwitchListTile(
+                        secondary: const Icon(Icons.fingerprint),
+                        title: Text(l.biometricUnlock),
+                        subtitle: Text(_biometricAvailable ? l.biometricKeepsPassword : l.biometricNone),
+                        value: lock.biometricEnabled,
+                        onChanged: _biometricAvailable || lock.biometricEnabled
+                            ? (v) => lock.setBiometric(v, reason: l.biometricPromptConfirm, cancel: l.biometricUsePassword)
+                            : null,
+                      );
+                    },
+                  ),
+                ],
+              ),
+              _Group(
+                title: l.sectionReceipts,
+                children: [
+                  Column(
+                    children: [
+                      ListTile(
+                        title: Text(l.receiptLanguage),
+                        subtitle: Text(l.receiptLanguageHint),
+                        isThreeLine: true,
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                        child: SegmentedButton<String>(
+                          segments: [
+                            ButtonSegment(value: 'it', label: Text(l.receiptLangItalian)),
+                            ButtonSegment(value: 'en', label: Text(l.receiptLangEnglish)),
+                          ],
+                          selected: {_lang},
+                          onSelectionChanged: (s) {
+                            setState(() => _lang = s.first);
+                            db.setSetting('receipt_lang', s.first);
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                  ListTile(
+                    leading: const Icon(Icons.document_scanner_outlined),
+                    title: Text(l.tryReader),
+                    subtitle: Text(l.tryReaderHint),
+                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const OcrScreen())),
+                  ),
+                ],
+              ),
+              StreamBuilder<List<Account>>(
+                stream: db.watchAccounts(),
+                builder: (context, snap) => _Group(
+                  title: l.sectionAccounts,
+                  children: [
+                    for (final a in snap.data ?? const <Account>[])
+                      ListTile(
+                        leading: Icon(accountIcon(a.kind)),
+                        title: Text(accountLabel(a, l)),
+                        trailing: const Icon(Icons.edit_outlined),
+                        onTap: () => _editAccount(a),
+                      ),
+                    ListTile(
+                      leading: const Icon(Icons.add),
+                      title: Text(l.addAccount),
+                      onTap: () => _editAccount(null),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+              _Group(
+                title: l.sectionData,
+                children: [
+                  ListTile(
+                    leading: const Icon(Icons.lock_outline),
+                    title: Text(l.dataStaysOnPhone),
+                    subtitle: Text(l.dataStaysOnPhoneHint),
+                  ),
+                  ListTile(
+                    leading: _exporting
+                        ? const SizedBox.square(dimension: 24, child: CircularProgressIndicator(strokeWidth: 2))
+                        : const Icon(Icons.ios_share),
+                    title: Text(l.exportData),
+                    subtitle: Text(l.exportDataHint),
+                    isThreeLine: true,
+                    enabled: !_exporting,
+                    onTap: _export,
+                  ),
+                  ListTile(
+                    leading: _importing
+                        ? const SizedBox.square(dimension: 24, child: CircularProgressIndicator(strokeWidth: 2))
+                        : const Icon(Icons.settings_backup_restore),
+                    title: Text(l.importBackup),
+                    subtitle: Text(l.importBackupHint),
+                    enabled: !_importing,
+                    onTap: _import,
+                  ),
+                  ListTile(
+                    enabled: false,
+                    leading: const Icon(Icons.backup_outlined),
+                    title: Text(l.autoBackup),
+                    subtitle: Text(l.comingSoon),
+                  ),
+                ],
+              ),
+              _Group(
+                title: l.sectionUpdates,
+                children: [
+                  SwitchListTile(
+                    secondary: const Icon(Icons.system_update_outlined),
+                    title: Text(l.updateCheckOnStart),
+                    subtitle: Text(l.updateCheckOnStartHint),
+                    value: _checkUpdates ?? false,
+                    onChanged: _checkUpdates == null
+                        ? null
+                        : (v) {
+                            setState(() => _checkUpdates = v);
+                            setUpdateCheckEnabled(db, v);
+                          },
+                  ),
+                  ListTile(
+                    leading: _checking
+                        ? const SizedBox.square(dimension: 24, child: CircularProgressIndicator(strokeWidth: 2))
+                        : const Icon(Icons.refresh),
+                    title: Text(l.updateCheckNow),
+                    subtitle: _version == null ? null : Text(l.updateInstalledVersion(_version!)),
+                    enabled: !_checking,
+                    onTap: _checkNow,
+                  ),
+                  ListTile(
+                    leading: const Icon(Icons.gavel_outlined),
+                    title: Text(l.licenseTitle),
+                    subtitle: Text(l.licenseNotice(receiptCopyright)),
+                    isThreeLine: true,
+                    onTap: () => showReceiptLicenses(context, _version),
+                  ),
+                  if (demoEnabled)
+                    ListTile(
+                      leading: const Icon(Icons.science_outlined),
+                      title: Text(l.loadDemo),
+                      subtitle: Text(l.loadDemoHint),
+                      onTap: () async {
+                        final month = AppServices.of(context).month;
+                        await loadDemoData(db, DateTime(2026, 10));
+                        await loadDemoIsland(db);
+                        month.value = DateTime(2026, 10);
+                        if (context.mounted) Navigator.pop(context);
+                      },
+                    ),
+                ],
+              ),
+            ],
           ),
-          const Divider(),
-          ListTile(title: Text(l.sectionData, style: text.titleSmall?.copyWith(color: scheme.primary))),
-          ListTile(
-            leading: const Icon(Icons.lock_outline),
-            title: Text(l.dataStaysOnPhone),
-            subtitle: Text(l.dataStaysOnPhoneHint),
-          ),
-          ListTile(
-            leading: _exporting
-                ? const SizedBox.square(dimension: 24, child: CircularProgressIndicator(strokeWidth: 2))
-                : const Icon(Icons.ios_share),
-            title: Text(l.exportData),
-            subtitle: Text(l.exportDataHint),
-            isThreeLine: true,
-            enabled: !_exporting,
-            onTap: _export,
-          ),
-          ListTile(
-            leading: _importing
-                ? const SizedBox.square(dimension: 24, child: CircularProgressIndicator(strokeWidth: 2))
-                : const Icon(Icons.settings_backup_restore),
-            title: Text(l.importBackup),
-            subtitle: Text(l.importBackupHint),
-            enabled: !_importing,
-            onTap: _import,
-          ),
-          ListTile(
-            enabled: false,
-            leading: const Icon(Icons.backup_outlined),
-            title: Text(l.autoBackup),
-            subtitle: Text(l.comingSoon),
-          ),
-          const Divider(),
-          ListTile(title: Text(l.sectionUpdates, style: text.titleSmall?.copyWith(color: scheme.primary))),
-          SwitchListTile(
-            secondary: const Icon(Icons.system_update_outlined),
-            title: Text(l.updateCheckOnStart),
-            subtitle: Text(l.updateCheckOnStartHint),
-            value: _checkUpdates ?? false,
-            onChanged: _checkUpdates == null
-                ? null
-                : (v) {
-                    setState(() => _checkUpdates = v);
-                    setUpdateCheckEnabled(db, v);
-                  },
-          ),
-          ListTile(
-            leading: _checking
-                ? const SizedBox.square(dimension: 24, child: CircularProgressIndicator(strokeWidth: 2))
-                : const Icon(Icons.refresh),
-            title: Text(l.updateCheckNow),
-            subtitle: _version == null ? null : Text(l.updateInstalledVersion(_version!)),
-            enabled: !_checking,
-            onTap: _checkNow,
-          ),
-          ListTile(
-            leading: const Icon(Icons.gavel_outlined),
-            title: Text(l.licenseTitle),
-            subtitle: Text(l.licenseNotice(receiptCopyright)),
-            isThreeLine: true,
-            onTap: () => showReceiptLicenses(context, _version),
-          ),
-          if (demoEnabled)
-            ListTile(
-              leading: const Icon(Icons.science_outlined),
-              title: Text(l.loadDemo),
-              subtitle: Text(l.loadDemoHint),
-              onTap: () async {
-                final month = AppServices.of(context).month;
-                await loadDemoData(db, DateTime(2026, 10));
-                await loadDemoIsland(db);
-                month.value = DateTime(2026, 10);
-                if (context.mounted) Navigator.pop(context);
-              },
-            ),
-        ],
+        ),
       ),
+    );
+  }
+}
+
+/// Una sezione delle impostazioni: il titolo e sotto le sue righe, raccolte in
+/// una card con una riga sottile tra l'una e l'altra.
+class _Group extends StatelessWidget {
+  final String title;
+  final List<Widget> children;
+  const _Group({required this.title, required this.children});
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
+          child: Semantics(
+            header: true,
+            child: Text(title, style: text.titleSmall?.copyWith(color: scheme.onSurfaceVariant)),
+          ),
+        ),
+        Card(
+          child: Column(
+            children: [
+              for (final (i, child) in children.indexed) ...[
+                if (i > 0) const Divider(height: 1, indent: 16, endIndent: 16),
+                child,
+              ],
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
@@ -545,7 +601,7 @@ class _AppearancePicker extends StatelessWidget {
         }
 
         return Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

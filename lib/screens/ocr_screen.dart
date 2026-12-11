@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../app_services.dart';
 import '../ocr/rapid_ocr.dart';
+import '../ui/floating_top_bar.dart';
 import '../ui/l10n.dart';
 
 /// Prototipo: scatta o scegli uno scontrino e mostra cosa legge RapidOCR.
@@ -50,8 +51,9 @@ class _OcrScreenState extends State<OcrScreen> {
     final scheme = Theme.of(context).colorScheme;
     final l = context.l10n;
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l.ocrTitle),
+      extendBodyBehindAppBar: true,
+      appBar: FloatingAppBar(
+        title: l.ocrTitle,
         actions: [
           if (_result != null)
             IconButton(
@@ -64,7 +66,12 @@ class _OcrScreenState extends State<OcrScreen> {
             ),
         ],
       ),
-      body: _image == null ? _empty(scheme) : _content(scheme),
+      body: EdgeFade(
+        // Il contesto dentro lo Scaffold: il suo padding in alto comprende la barra.
+        child: Builder(
+          builder: (inner) => _image == null ? _empty(scheme) : _content(scheme, top: topClearance(inner)),
+        ),
+      ),
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
@@ -112,10 +119,10 @@ class _OcrScreenState extends State<OcrScreen> {
         ),
       );
 
-  Widget _content(ColorScheme scheme) {
+  Widget _content(ColorScheme scheme, {required double top}) {
     final result = _result;
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.fromLTRB(16, top, 16, 32),
       children: [
         ClipRRect(
           borderRadius: BorderRadius.circular(16),
@@ -186,7 +193,7 @@ class _OcrScreenState extends State<OcrScreen> {
             style: Theme.of(context).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
           ),
           const SizedBox(height: 12),
-          Card.outlined(
+          Card(
             child: Column(
               children: [
                 for (final line in result.lines)

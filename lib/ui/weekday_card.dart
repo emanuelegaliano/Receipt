@@ -26,7 +26,7 @@ class WeekdayCard extends StatelessWidget {
     final maxCents = spending.perDay[top];
     final values = NumberFormat.decimalPattern(locale);
 
-    return Card.outlined(
+    return Card(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
         child: Column(
