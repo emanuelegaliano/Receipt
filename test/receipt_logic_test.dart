@@ -35,6 +35,30 @@ void main() {
       expect(merchantKey('OJC MARKETING SDN BHD'), 'OJC MARKETING');
       expect(merchantKey('Caffè Rossi & Figli'), 'CAFFE ROSSI AND FIGLI');
     });
+    test('merchantKey: "unipersonale" e forme societarie attaccate', () {
+      for (final name in [
+        'The Bakery S.r.l.unipersonale',
+        'The Bakery S.R.L. Unipersonale',
+        'The Bakery S.r.l,unipersonale',
+        'The Bakery S.R.L. unipersonale',
+      ]) {
+        expect(merchantKey(name), 'THE BAKERY', reason: name);
+      }
+      expect(merchantKey('Cds S.pa'), 'CDS');
+      expect(merchantKey('Coco Bar'), 'COCO BAR');
+      expect(merchantKey('Spass Pub'), 'SPASS PUB');
+    });
+    test('resolveMerchant propone il nome che hai già usato', () {
+      const recent = ['The Bakery', 'Famila', 'Conad'];
+      const aliases = {'CDS': 'Famila'};
+      expect(resolveMerchant('THE BAKERY S.R.L. UNIPERSONALE', aliases: aliases, recent: recent), 'The Bakery');
+      expect(resolveMerchant('Cds S.p.A.', aliases: aliases, recent: recent), 'Famila');
+      expect(resolveMerchant('Bar Nuovo', aliases: aliases, recent: recent), 'Bar Nuovo');
+      expect(resolveMerchant('', aliases: aliases, recent: recent), '');
+    });
+    test('distinctMerchants tiene il nome più recente di ogni esercente', () {
+      expect(distinctMerchants(['The Bakery', 'The Bakery S.r.l.', 'Conad', 'CONAD', 'Coop']), ['The Bakery', 'Conad', 'Coop']);
+    });
     test('displayMerchant', () {
       expect(displayMerchant('*** SUPERMERCATO MILANO ***'), 'Supermercato Milano');
       expect(displayMerchant('UNKNOWN'), '');
@@ -67,6 +91,32 @@ void main() {
       final s = suggestCategory(
           merchant: 'Rossi Srl', ocrText: 'ROSSI SRL\nGASOLIO 40,00\nTOTALE 40,00', rules: {}, categories: cats);
       expect(s.categoryId, idOf('Trasporti'));
+    });
+
+    test('a parità di punti vince la parola più lunga', () {
+      expect(suggestCategory(merchant: 'PlayStation Store', rules: {}, categories: cats).categoryId, idOf('Svago'));
+      final t = suggestCategory(merchant: 'TicketOne', rules: {}, categories: cats);
+      expect((t.categoryId, t.matched), (idOf('Svago'), 'TICKETONE'));
+      // Stessa lunghezza: resta la prima in elenco.
+      expect(suggestCategory(merchant: "McDonald's Petronas", rules: {}, categories: cats).categoryId,
+          idOf('Ristoranti e bar'));
+    });
+
+    test('parole aggiunte nella 0.5', () {
+      for (final (merchant, category) in [
+        ('Officina Meccanica Rossi', 'Trasporti'),
+        ('Gommista Etna', 'Trasporti'),
+        ('Enilive Station', 'Trasporti'),
+        ('Studio Dentistico Bianchi', 'Salute'),
+        ('Plenitude', 'Casa e bollette'),
+        ('OVS', 'Shopping'),
+        ('Mercato Coperto', 'Spesa'),
+        ('Barbiere Toni', 'Altro'),
+        ('Poste Italiane', 'Altro'),
+      ]) {
+        expect(suggestCategory(merchant: merchant, rules: {}, categories: cats).categoryId, idOf(category),
+            reason: merchant);
+      }
     });
 
     test('nessun indizio', () {

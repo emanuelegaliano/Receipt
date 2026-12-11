@@ -1,7 +1,7 @@
 name: receipt_app
 description: "On-device receipt scanner and expense tracker for Android."
 publish_to: 'none'
-version: 0.4.1+9
+version: 0.5.0+10
 
 environment:
   sdk: ^3.13.7

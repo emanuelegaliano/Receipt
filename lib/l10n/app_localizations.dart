@@ -230,6 +230,12 @@ abstract class AppLocalizations {
   /// **'Categorie'**
   String get navCategories;
 
+  /// No description provided for @navTrends.
+  ///
+  /// In it, this message translates to:
+  /// **'Andamento'**
+  String get navTrends;
+
   /// No description provided for @addScanTitle.
   ///
   /// In it, this message translates to:
@@ -2185,6 +2191,300 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'un obelisco'**
   String get centerpieceObelisk;
+
+  /// No description provided for @repeat.
+  ///
+  /// In it, this message translates to:
+  /// **'Ripeti'**
+  String get repeat;
+
+  /// No description provided for @repeatNever.
+  ///
+  /// In it, this message translates to:
+  /// **'Non si ripete'**
+  String get repeatNever;
+
+  /// No description provided for @repeatCustom.
+  ///
+  /// In it, this message translates to:
+  /// **'Personalizzato…'**
+  String get repeatCustom;
+
+  /// No description provided for @repeatCustomTag.
+  ///
+  /// In it, this message translates to:
+  /// **'Personalizzato'**
+  String get repeatCustomTag;
+
+  /// No description provided for @repeatEveryTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Ripeti ogni'**
+  String get repeatEveryTitle;
+
+  /// No description provided for @repeatDone.
+  ///
+  /// In it, this message translates to:
+  /// **'Fatto'**
+  String get repeatDone;
+
+  /// No description provided for @repeatEveryDays.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{Ogni giorno} other{Ogni {count} giorni}}'**
+  String repeatEveryDays(int count);
+
+  /// No description provided for @repeatEveryWeeks.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{Ogni settimana} other{Ogni {count} settimane}}'**
+  String repeatEveryWeeks(int count);
+
+  /// No description provided for @repeatEveryMonths.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{Ogni mese} other{Ogni {count} mesi}}'**
+  String repeatEveryMonths(int count);
+
+  /// No description provided for @repeatEveryYears.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{Ogni anno} other{Ogni {count} anni}}'**
+  String repeatEveryYears(int count);
+
+  /// No description provided for @unitDays.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{giorno} other{giorni}}'**
+  String unitDays(int count);
+
+  /// No description provided for @unitWeeks.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{settimana} other{settimane}}'**
+  String unitWeeks(int count);
+
+  /// No description provided for @unitMonths.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{mese} other{mesi}}'**
+  String unitMonths(int count);
+
+  /// No description provided for @unitYears.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{anno} other{anni}}'**
+  String unitYears(int count);
+
+  /// No description provided for @repeatNext.
+  ///
+  /// In it, this message translates to:
+  /// **'Prossima: {date}'**
+  String repeatNext(String date);
+
+  /// No description provided for @repeatStops.
+  ///
+  /// In it, this message translates to:
+  /// **'Non ne arriveranno altre'**
+  String get repeatStops;
+
+  /// No description provided for @recurring.
+  ///
+  /// In it, this message translates to:
+  /// **'Ricorrente'**
+  String get recurring;
+
+  /// No description provided for @recurringAddedOne.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiunta in automatico: {name}, {amount}'**
+  String recurringAddedOne(String name, String amount);
+
+  /// No description provided for @recurringAddedMany.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{Aggiunta in automatico 1 spesa} other{Aggiunte in automatico {count} spese}}'**
+  String recurringAddedMany(int count);
+
+  /// No description provided for @deleteRecurringMessage.
+  ///
+  /// In it, this message translates to:
+  /// **'{name} si ripete {repeat}.'**
+  String deleteRecurringMessage(String name, String repeat);
+
+  /// No description provided for @deleteOnlyThis.
+  ///
+  /// In it, this message translates to:
+  /// **'Solo questa'**
+  String get deleteOnlyThis;
+
+  /// No description provided for @deleteAlsoNext.
+  ///
+  /// In it, this message translates to:
+  /// **'Anche le prossime'**
+  String get deleteAlsoNext;
+
+  /// No description provided for @repeatLess.
+  ///
+  /// In it, this message translates to:
+  /// **'Uno in meno'**
+  String get repeatLess;
+
+  /// No description provided for @repeatMore.
+  ///
+  /// In it, this message translates to:
+  /// **'Uno in più'**
+  String get repeatMore;
+
+  /// No description provided for @forecastTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'A questo ritmo'**
+  String get forecastTitle;
+
+  /// No description provided for @forecastNotYet.
+  ///
+  /// In it, this message translates to:
+  /// **'Arriva dopo il primo mese intero di spese: da lì migliora ogni mese.'**
+  String get forecastNotYet;
+
+  /// No description provided for @trendsEmptyTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Ancora presto'**
+  String get trendsEmptyTitle;
+
+  /// No description provided for @trendsEmptyMessage.
+  ///
+  /// In it, this message translates to:
+  /// **'Dopo due settimane di spese qui vedi in quali giorni spendi di più; dopo il primo mese intero, dove arriverà il mese.'**
+  String get trendsEmptyMessage;
+
+  /// No description provided for @forecastExpected.
+  ///
+  /// In it, this message translates to:
+  /// **'A fine mese circa {amount}'**
+  String forecastExpected(String amount);
+
+  /// No description provided for @forecastRange.
+  ///
+  /// In it, this message translates to:
+  /// **'Probabilmente tra {low} e {high}'**
+  String forecastRange(String low, String high);
+
+  /// No description provided for @forecastBasedOn.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{Guarda solo il mese scorso: migliora con il tempo} other{Guarda i {count} mesi passati}}'**
+  String forecastBasedOn(int count);
+
+  /// No description provided for @forecastThisMonth.
+  ///
+  /// In it, this message translates to:
+  /// **'Questo mese'**
+  String get forecastThisMonth;
+
+  /// No description provided for @forecastLegend.
+  ///
+  /// In it, this message translates to:
+  /// **'Previsione'**
+  String get forecastLegend;
+
+  /// No description provided for @forecastTouchHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Tocca il grafico per leggere un giorno'**
+  String get forecastTouchHint;
+
+  /// No description provided for @forecastTipSpent.
+  ///
+  /// In it, this message translates to:
+  /// **'{day}: speso {amount}'**
+  String forecastTipSpent(String day, String amount);
+
+  /// No description provided for @forecastTipExpected.
+  ///
+  /// In it, this message translates to:
+  /// **'{day}: previsti circa {amount}'**
+  String forecastTipExpected(String day, String amount);
+
+  /// No description provided for @forecastTipLastMonth.
+  ///
+  /// In it, this message translates to:
+  /// **'{month}: {amount}'**
+  String forecastTipLastMonth(String month, String amount);
+
+  /// No description provided for @limitsTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Per restare nei limiti'**
+  String get limitsTitle;
+
+  /// No description provided for @limitsHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Quanto ti resta, contro quanto spendi di solito da qui a fine mese'**
+  String get limitsHint;
+
+  /// No description provided for @limitsFits.
+  ///
+  /// In it, this message translates to:
+  /// **'ci sta'**
+  String get limitsFits;
+
+  /// No description provided for @limitsOver.
+  ///
+  /// In it, this message translates to:
+  /// **'sfora'**
+  String get limitsOver;
+
+  /// No description provided for @limitsLeft.
+  ///
+  /// In it, this message translates to:
+  /// **'quanto ti resta'**
+  String get limitsLeft;
+
+  /// No description provided for @limitsShort.
+  ///
+  /// In it, this message translates to:
+  /// **'mancano {amount}'**
+  String limitsShort(String amount);
+
+  /// No description provided for @limitsSpare.
+  ///
+  /// In it, this message translates to:
+  /// **'avanzano {amount}'**
+  String limitsSpare(String amount);
+
+  /// No description provided for @limitsAlreadyOver.
+  ///
+  /// In it, this message translates to:
+  /// **'già oltre di {amount}'**
+  String limitsAlreadyOver(String amount);
+
+  /// No description provided for @limitsSemantics.
+  ///
+  /// In it, this message translates to:
+  /// **'{category}: ti restano {left}, di solito ne spendi ancora {usual}'**
+  String limitsSemantics(String category, String left, String usual);
+
+  /// No description provided for @weekdaysTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Quando spendi'**
+  String get weekdaysTitle;
+
+  /// No description provided for @weekdaysSubtitle.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{Media al giorno, ultima settimana} other{Media al giorno, ultime {count} settimane}}'**
+  String weekdaysSubtitle(int count);
+
+  /// No description provided for @weekdaysTop.
+  ///
+  /// In it, this message translates to:
+  /// **'Il giorno in cui spendi di più è {day}: {amount} in media'**
+  String weekdaysTop(String day, String amount);
 }
 
 class _AppLocalizationsDelegate

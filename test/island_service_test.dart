@@ -239,13 +239,9 @@ void main() {
   test('un database della 0.3.5 (schema 2) riceve le tabelle dell\'isola', () async {
     final tmp = await Directory.systemTemp.createTemp('island_migration');
     final file = File(p.join(tmp.path, 'spese.sqlite'));
-    // Le tabelle di prima, prese da un database nuovo meno quelle dell'isola.
-    final fresh = await db
-        .customSelect("SELECT sql FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'")
-        .get();
+    // Le tabelle di prima: quelle della 0.4 (schema 3) meno quelle dell'isola.
     final raw = sqlite3.open(file.path);
-    for (final row in fresh) {
-      final sql = row.read<String>('sql');
+    for (final sql in File('test/fixtures/schema_v3.sql').readAsLinesSync()) {
       if (!sql.contains('plantings') && !sql.contains('limit_snapshots')) raw.execute(sql);
     }
     raw.execute("INSERT INTO settings (key, value) VALUES ('receipt_lang', 'it')");

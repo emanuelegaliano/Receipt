@@ -45,10 +45,13 @@ int firstMonthOfLimitChange(DateTime now) => now.day <= limitChangeDays ? monthK
 /// Quanti giorni prima del mese guarda il modello del ritmo.
 const historyDays = 90;
 
-/// Buco più lungo tollerato, in giorni, qualunque sia il ritmo. Il massimo
-/// vale anche per chi registra poco: raramente passano 10 giorni senza
-/// nemmeno una spesa, quindi chi registra solo ogni tanto non passa.
-const minGap = 5, maxGap = 10;
+/// Buco più lungo tollerato, in giorni, qualunque sia il ritmo. Il minimo
+/// lascia sempre passare una settimana via senza registrare: con la formula
+/// sola, più registri e meno giorni puoi saltare, e da 1,2 registrazioni al
+/// giorno nemmeno una settimana. Il massimo vale anche per chi registra poco:
+/// raramente passano 10 giorni senza nemmeno una spesa, quindi chi registra
+/// solo ogni tanto non passa.
+const minGap = 8, maxGap = 10;
 
 /// Stima prudente delle registrazioni al giorno: N registrazioni in T giorni
 /// danno (N − 2√N) / T, il limite basso invece della media. Con pochi dati
@@ -62,7 +65,7 @@ double prudentRate(int records, int days) {
 /// Il buco più lungo (giorni di fila senza registrazioni) che il ritmo
 /// [rate] rende improbabile: con un processo di Poisson, in un mese di 30
 /// giorni i buchi lunghi almeno G sono in media 30λ·e^(−λG); G è quello che
-/// li porta sotto 1 su 100, cioè ln(3000λ)/λ, tenuto tra 5 e 10 giorni.
+/// li porta sotto 1 su 100, cioè ln(3000λ)/λ, tenuto tra 8 e 10 giorni.
 double gapLimit(double rate) {
   // Sotto circa 0,75 al giorno la formula dà già più di 10; con λ quasi zero
   // non ha più senso (non ci sono registrazioni da cui far partire un buco).
@@ -156,7 +159,11 @@ class ExpenseFact {
   final DateTime date;
   final int categoryId;
   final int cents;
-  const ExpenseFact(this.date, this.categoryId, this.cents);
+
+  /// Aggiunta dall'app (copia di una spesa ricorrente): conta per i limiti,
+  /// ma non come registrazione.
+  final bool automatic;
+  const ExpenseFact(this.date, this.categoryId, this.cents, {this.automatic = false});
 }
 
 /// Il risultato di un mese: limiti, speso nelle categorie con limite,
@@ -193,7 +200,13 @@ MonthResult evaluateMonth({
     month: month,
     limit: limits.values.fold(0, (a, b) => a + b),
     spent: spent,
-    recording: checkRecording(month: month, dates: expenses.map((e) => e.date), firstRecord: firstRecord, until: until),
+    recording: checkRecording(
+      month: month,
+      // Le copie delle spese ricorrenti le mette l'app: non sono registrazioni.
+      dates: [for (final e in expenses) if (!e.automatic) e.date],
+      firstRecord: firstRecord,
+      until: until,
+    ),
   );
 }
 

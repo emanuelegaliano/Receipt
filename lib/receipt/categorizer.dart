@@ -38,16 +38,54 @@ String normalizeText(String s) {
 
 const _legalSuffixes = {
   'SRL', 'SRLS', 'SPA', 'SNC', 'SAS', 'SS', 'SCARL', 'SOC', 'COOP', 'DI', 'LTD', 'INC', 'LLC', 'CO',
-  'SDN', 'BHD', 'PLT', 'ENTERPRISE', 'TRADING', 'GMBH', 'SA', 'SL',
+  'SDN', 'BHD', 'PLT', 'ENTERPRISE', 'TRADING', 'GMBH', 'SA', 'SL', 'UNIPERSONALE',
 };
+
+/// true se [w] è una forma societaria, anche più d'una attaccate come
+/// succede togliendo i punti a "S.r.l.unipersonale" ("SRLUNIPERSONALE").
+/// Attaccate contano solo quelle di almeno tre lettere: "COCO" resta.
+bool _onlyLegal(String w) => _legalSuffixes.contains(w) || _glued(w);
+
+bool _glued(String w) {
+  if (w.isEmpty) return true;
+  for (final s in _legalSuffixes) {
+    if (s.length >= 3 && w.startsWith(s) && _glued(w.substring(s.length))) return true;
+  }
+  return false;
+}
 
 /// Chiave stabile per un esercente: niente forma societaria, numeri di
 /// negozio o punteggiatura. "CONAD SUPERSTORE S.R.L. 0123" -> "CONAD SUPERSTORE".
 String merchantKey(String merchant) {
   var t = normalizeText(merchant.replaceAll('.', ''));
-  final words = t.split(' ').where((w) => w.isNotEmpty && !_legalSuffixes.contains(w) && !RegExp(r'^\d+$').hasMatch(w));
+  final words = t.split(' ').where((w) => w.isNotEmpty && !_onlyLegal(w) && !RegExp(r'^\d+$').hasMatch(w));
   t = words.join(' ');
   return t.length > 40 ? t.substring(0, 40).trim() : t;
+}
+
+/// Il nome da proporre per l'esercente letto sullo scontrino ([scanned]):
+/// quello che hai scelto le altre volte. Prima le correzioni imparate
+/// ([aliases]: chiave letta -> nome), poi il nome più recente con la stessa
+/// chiave tra quelli già usati ([recent], dal più recente).
+String resolveMerchant(String scanned, {required Map<String, String> aliases, required List<String> recent}) {
+  final key = merchantKey(scanned);
+  if (key.isEmpty) return scanned;
+  final name = aliases[key] ?? scanned;
+  final target = merchantKey(name);
+  for (final r in recent) {
+    if (merchantKey(r) == target) return r;
+  }
+  return name;
+}
+
+/// [merchants] (dal più recente) con un solo nome per esercente: il più
+/// recente tra quelli con la stessa chiave.
+List<String> distinctMerchants(List<String> merchants) {
+  final seen = <String>{};
+  return [
+    for (final m in merchants)
+      if (seen.add(merchantKey(m).isEmpty ? m : merchantKey(m))) m,
+  ];
 }
 
 /// Nome leggibile per l'esercente letto dallo scontrino: "OJC MARKETING SDN BHD"
@@ -119,26 +157,32 @@ CategorySuggestion suggestCategory({
     if (best != null && bestScore >= 0.8) return CategorySuggestion(rules[best], SuggestionSource.learned, best);
   }
 
-  // 2. Parole chiave: nel nome valgono 3, nel resto dello scontrino 1.
+  // 2. Parole chiave: nel nome valgono 3, nel resto dello scontrino 1. A
+  // parità di punti vince la categoria con la parola trovata più lunga, la
+  // più precisa: "PlayStation Store" è Svago («playstation»), non Shopping
+  // («store»); "Ticketone" è Svago («ticketone»), non Salute («ticket»).
   final name = normalizeText(merchant);
   final body = normalizeText(ocrText);
   int? bestId;
   String? bestKw;
-  var bestPoints = 0;
+  var bestPoints = 0, bestLength = 0;
   for (final c in categories) {
-    var points = 0;
+    var points = 0, longest = 0;
     String? kwHit;
     for (final kw in c.keywords) {
       if (_containsWord(name, kw)) {
         points += 3;
-        kwHit ??= kw;
       } else if (_containsWord(body, kw)) {
         points += 1;
-        kwHit ??= kw;
+      } else {
+        continue;
       }
+      kwHit ??= kw;
+      if (kw.length > longest) longest = kw.length;
     }
-    if (points > bestPoints) {
+    if (points > bestPoints || (points > 0 && points == bestPoints && longest > bestLength)) {
       bestPoints = points;
+      bestLength = longest;
       bestId = c.id;
       bestKw = kwHit;
     }

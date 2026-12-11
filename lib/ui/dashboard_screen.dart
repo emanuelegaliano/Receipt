@@ -9,14 +9,14 @@ import '../art/art_ui.dart';
 import '../data/budget.dart';
 import '../data/database.dart';
 import '../island/island_ui.dart';
+import 'expenses_screen.dart';
 import 'format.dart';
 import 'l10n.dart';
 import 'settings_screen.dart';
 import 'widgets.dart';
 
 class DashboardScreen extends StatelessWidget {
-  final VoidCallback onSeeAll;
-  const DashboardScreen({super.key, required this.onSeeAll});
+  const DashboardScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -81,7 +81,7 @@ class DashboardScreen extends StatelessWidget {
                         message: l.noSpendingMessage,
                       )
                     else if (current.isNotEmpty)
-                      _Recent(current, onSeeAll: onSeeAll),
+                      _Recent(current),
                   ],
                 );
               },
@@ -310,38 +310,43 @@ class _Categories extends StatelessWidget {
               ),
             ],
             const SizedBox(height: 4),
+            // Toccando una riga si aprono i movimenti del mese di quella categoria.
             for (final (cat, cents, prev) in rows)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    CategoryAvatar(cat, size: 34),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Expanded(child: Text(categoryLabel(cat, l), style: text.bodyLarge)),
-                              Text(formatCents(context, cents), style: text.titleSmall),
-                            ],
-                          ),
-                          const SizedBox(height: 6),
-                          _CategoryBar(
-                            spent: cents,
-                            previous: prev,
-                            limit: cat.monthlyLimitCents,
-                            scale: scale,
-                            color: Color(cat.color),
-                          ),
-                          const SizedBox(height: 4),
-                          _RowNote(spent: cents, previous: prev, limit: cat.monthlyLimitCents, previousMonth: previousMonth),
-                        ],
+              InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: () => openExpenses(context, category: cat),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      CategoryAvatar(cat, size: 34),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Expanded(child: Text(categoryLabel(cat, l), style: text.bodyLarge)),
+                                Text(formatCents(context, cents), style: text.titleSmall),
+                              ],
+                            ),
+                            const SizedBox(height: 6),
+                            _CategoryBar(
+                              spent: cents,
+                              previous: prev,
+                              limit: cat.monthlyLimitCents,
+                              scale: scale,
+                              color: Color(cat.color),
+                            ),
+                            const SizedBox(height: 4),
+                            _RowNote(spent: cents, previous: prev, limit: cat.monthlyLimitCents, previousMonth: previousMonth),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
           ],
@@ -535,8 +540,7 @@ class _RowNote extends StatelessWidget {
 
 class _Recent extends StatelessWidget {
   final List<ExpenseView> items;
-  final VoidCallback onSeeAll;
-  const _Recent(this.items, {required this.onSeeAll});
+  const _Recent(this.items);
 
   @override
   Widget build(BuildContext context) {
@@ -546,7 +550,7 @@ class _Recent extends StatelessWidget {
         children: [
           ListTile(
             title: Text(context.l10n.recentTransactions, style: Theme.of(context).textTheme.titleMedium),
-            trailing: TextButton(onPressed: onSeeAll, child: Text(context.l10n.seeAll)),
+            trailing: TextButton(onPressed: () => openExpenses(context), child: Text(context.l10n.seeAll)),
           ),
           for (final e in items.take(5)) ExpenseTile(e, showDate: true),
         ],

@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import 'art/daily_art.dart';
 import 'data/database.dart';
 import 'data/photos.dart';
+import 'data/recurring.dart';
 import 'island/island_service.dart';
 import 'receipt/receipt_scanner.dart';
 import 'security/app_lock.dart';
@@ -15,7 +16,7 @@ import 'update/updater.dart';
 
 /// Servizi condivisi dall'app: database, foto, scanner (caricato solo al
 /// primo uso, perché i modelli OCR pesano), mese selezionato, aspetto,
-/// blocco, aggiornamenti, quadro del giorno e isola.
+/// blocco, aggiornamenti, quadro del giorno, isola e spese ricorrenti.
 class AppServices extends InheritedWidget {
   final AppDatabase db;
   final ValueNotifier<DateTime> month;
@@ -26,6 +27,9 @@ class AppServices extends InheritedWidget {
   final Updater updater;
   final DailyArt art;
   final IslandService island;
+
+  /// Null nei test che non ne hanno bisogno.
+  final RecurringService? recurring;
 
   const AppServices({
     super.key,
@@ -38,6 +42,7 @@ class AppServices extends InheritedWidget {
     required this.updater,
     required this.art,
     required this.island,
+    this.recurring,
     required super.child,
   });
 

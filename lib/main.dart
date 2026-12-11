@@ -10,6 +10,7 @@ import 'art/daily_art.dart';
 import 'data/backup.dart';
 import 'data/database.dart';
 import 'data/photos.dart';
+import 'data/recurring.dart';
 import 'island/island_service.dart';
 import 'l10n/app_localizations.dart';
 import 'receipt/receipt_scanner.dart';
@@ -35,6 +36,7 @@ Future<void> main() async {
   final appearance = ValueNotifier(await AppearanceSettings.loadCached());
   final art = DailyArt(db);
   final island = IslandService(db);
+  final recurring = RecurringService(db);
   Future<ReceiptScanner>? scanner;
   Future<ReceiptScanner> loadScanner() => scanner ??= ReceiptScanner.load();
   runApp(AppServices(
@@ -47,11 +49,20 @@ Future<void> main() async {
     updater: Updater(),
     art: art,
     island: island,
+    recurring: recurring,
     child: const ReceiptApp(),
   ));
-  _afterUnlock(db, photos, appearance, art, island);
-  // Tornando all'app (magari in un mese nuovo) l'isola si ricalcola.
-  AppLifecycleListener(onResume: () => island.refresh().ignore());
+  _afterUnlock(db, photos, appearance, art, island, recurring);
+  // Tornando all'app (magari in un giorno o un mese nuovo) arrivano le spese
+  // ricorrenti del giorno e l'isola si ricalcola.
+  AppLifecycleListener(onResume: () async {
+    try {
+      await recurring.catchUp();
+    } catch (_) {
+      // Riprova alla prossima apertura.
+    }
+    island.refresh().ignore();
+  });
   // Carica e scalda i modelli OCR in sottofondo, dopo che la prima schermata
   // è comparsa: quando si scatta il primo scontrino sono già pronti.
   Future<void>.delayed(const Duration(seconds: 2), () => loadScanner().ignore());
@@ -60,10 +71,16 @@ Future<void> main() async {
 /// Appena c'è la chiave dei dati (la prima await sul database aspetta lo
 /// sblocco): impostazioni vere, quadro del giorno, foto.
 Future<void> _afterUnlock(AppDatabase db, ReceiptPhotos photos, ValueNotifier<AppearanceSettings> appearance,
-    DailyArt art, IslandService island) async {
+    DailyArt art, IslandService island, RecurringService recurring) async {
   final saved = await AppearanceSettings.load(db);
   appearance.value = saved;
   await saved.cache();
+  try {
+    // Le spese ricorrenti arrivate al loro giorno, prima che l'isola faccia i conti.
+    await recurring.catchUp();
+  } catch (_) {
+    // Riprova tornando all'app.
+  }
   try {
     // Alla prima volta crea l'isola (col regalo) e copia i limiti: subito,
     // prima del quadro del giorno che può aspettare la rete, così nessun

@@ -173,6 +173,10 @@ class ExpenseTile extends StatelessWidget {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
+              if (e.recurrenceId != null) ...[
+                Icon(Icons.repeat, size: 14, color: scheme.onSurfaceVariant, semanticLabel: context.l10n.recurring),
+                const SizedBox(width: 4),
+              ],
               if (e.receiptPath != null) Icon(Icons.receipt_outlined, size: 14, color: scheme.onSurfaceVariant),
               const SizedBox(width: 4),
               Icon(accountIcon(item.account.kind), size: 14, color: scheme.onSurfaceVariant),

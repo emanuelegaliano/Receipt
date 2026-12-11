@@ -114,7 +114,13 @@ class _ScanProcessingScreenState extends State<ScanProcessingScreen> {
       final categories = await db.allCategories();
       final rules = await db.loadMerchantRules();
       final accounts = await db.watchAccounts().first;
-      final merchant = displayMerchant(result.parsed.company);
+      final scanned = displayMerchant(result.parsed.company);
+      // Il nome che hai già usato per questo esercente, se c'è.
+      final merchant = resolveMerchant(
+        scanned,
+        aliases: await db.loadMerchantAliases(),
+        recent: await db.recentMerchants(limit: 500),
+      );
       final suggestion = suggestCategory(
         merchant: merchant,
         ocrText: result.ocr.text,
@@ -140,6 +146,7 @@ class _ScanProcessingScreenState extends State<ScanProcessingScreen> {
               amountCents: result.hasTotal ? (result.parsed.total * 100).round() : null,
               date: result.date,
               merchant: merchant,
+              scannedMerchant: scanned,
               ocrText: result.ocr.text,
               categoryId: suggestion.categoryId ?? categories.where((c) => c.name == 'Altro').firstOrNull?.id,
               categoryReason: suggestion.categoryId == null ? null : describeSuggestion(suggestion, l),

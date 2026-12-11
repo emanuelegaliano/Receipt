@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:receipt_app/data/budget.dart';
 import 'package:receipt_app/data/database.dart';
 import 'package:receipt_app/data/demo_data.dart';
+import 'package:sqlite3/sqlite3.dart';
 
 void main() {
   test('fasce del limite', () {
@@ -82,18 +83,22 @@ void main() {
     final dir = await Directory.systemTemp.createTemp('migr');
     final file = File('${dir.path}/db.sqlite');
 
-    // Crea il database e lo riporta com'era nella versione 1.
-    var db = AppDatabase(NativeDatabase(file));
-    final cat = (await db.allCategories()).first;
-    final acc = (await db.watchAccounts().first).first;
-    await db.saveExpense(ExpensesCompanion.insert(
-        amountCents: 1234, date: DateTime(2026, 10, 1), categoryId: cat.id, accountId: acc.id));
-    await db.customStatement('ALTER TABLE categories DROP COLUMN monthly_limit_cents');
-    await db.customStatement('PRAGMA user_version = 1');
-    await db.close();
+    // Il database com'era nella versione 1: quello della 0.4 (schema 3) senza
+    // i limiti e senza le tabelle dell'isola.
+    final raw = sqlite3.open(file.path);
+    for (final sql in File('test/fixtures/schema_v3.sql').readAsLinesSync()) {
+      if (!sql.contains('plantings') && !sql.contains('limit_snapshots')) raw.execute(sql);
+    }
+    raw.execute('ALTER TABLE categories DROP COLUMN monthly_limit_cents');
+    raw.execute("INSERT INTO accounts (name, kind) VALUES ('Carta', 0)");
+    raw.execute("INSERT INTO categories (name, icon, color) VALUES ('Spesa', 'cart', 0)");
+    raw.execute('INSERT INTO expenses (amount_cents, date, category_id, account_id) '
+        'VALUES (1234, ${DateTime(2026, 10, 1).millisecondsSinceEpoch ~/ 1000}, 1, 1)');
+    raw.execute('PRAGMA user_version = 1');
+    raw.close();
 
-    db = AppDatabase(NativeDatabase(file));
-    expect(await db.categorySpent(cat.id, DateTime(2026, 10)), 1234);
+    final db = AppDatabase(NativeDatabase(file));
+    expect(await db.categorySpent(1, DateTime(2026, 10)), 1234);
     expect((await db.allCategories()).first.monthlyLimitCents, isNull);
     await db.close();
     await dir.delete(recursive: true);

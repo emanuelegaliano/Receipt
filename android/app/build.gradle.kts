@@ -61,6 +61,15 @@ android {
                 signingConfig = signingConfigs.getByName("debug")
             }
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            // Solo i telefoni a 64 bit: --target-platform android-arm64 vale per
+            // le librerie di Flutter, non per quelle dei plugin (ONNX Runtime
+            // portava anche x86_64 e armeabi-v7a, 55 MB in più). La build di
+            // debug resta per tutti, così gira su qualsiasi emulatore. Funziona
+            // perché i filtri del plugin di Flutter sono spenti
+            // (disable-abi-filtering in gradle.properties).
+            ndk {
+                abiFilters += listOf("arm64-v8a")
+            }
         }
     }
 }

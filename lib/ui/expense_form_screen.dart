@@ -10,13 +10,17 @@ import '../data/database.dart';
 import '../receipt/categorizer.dart';
 import 'format.dart';
 import 'l10n.dart';
+import 'repeat_ui.dart';
 
 /// Dati precompilati da uno scontrino scansionato.
 class ScanDraft {
   final Uint8List imageBytes;
   final int? amountCents;
   final DateTime? date;
+  /// Il nome da proporre: quello che hai già usato per questo esercente, se c'è.
   final String merchant;
+  /// Il nome com'è scritto sullo scontrino.
+  final String scannedMerchant;
   final String ocrText;
   final int? categoryId;
   final String? categoryReason;
@@ -28,12 +32,13 @@ class ScanDraft {
     required this.amountCents,
     required this.date,
     required this.merchant,
+    String? scannedMerchant,
     required this.ocrText,
     this.categoryId,
     this.categoryReason,
     this.accountId,
     this.warnings = const [],
-  });
+  }) : scannedMerchant = scannedMerchant ?? merchant;
 }
 
 class ExpenseFormScreen extends StatefulWidget {
@@ -75,6 +80,14 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
   List<Category> _categories = const [];
   Map<String, int> _rules = const {};
 
+  /// Ogni quanto si ripete, come scelto nel modulo (null: non si ripete).
+  Repeat? _repeat;
+  bool _repeatTouched = false;
+
+  /// La ripetizione di cui fa parte la spesa e la sua ultima spesa.
+  Recurrence? _rec;
+  Expense? _recLatest;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -92,10 +105,12 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
     Expense? existing;
     if (widget.expenseId != null) existing = await _db.expenseById(widget.expenseId!);
     final lastAccount = await _db.setting('last_account');
+    final rec = existing?.recurrenceId == null ? null : await _db.recurrenceById(existing!.recurrenceId!);
+    final recLatest = rec == null ? null : await _db.latestOfRecurrence(rec.id);
 
     if (!mounted) return;
     setState(() {
-      _merchants = merchants;
+      _merchants = distinctMerchants(merchants);
       _categories = categories;
       _rules = rules;
       _existing = existing;
@@ -107,6 +122,9 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
         _categoryId = existing.categoryId;
         _accountId = existing.accountId;
         _categoryTouched = true;
+        _rec = rec;
+        _recLatest = recLatest;
+        if (rec?.nextDate != null) _repeat = Repeat(rec!.unit, rec.every);
       } else {
         final d = widget.draft;
         if (d != null) {
@@ -119,6 +137,27 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
         }
         _accountId ??= int.tryParse(lastAccount ?? '') ?? (accounts.isEmpty ? null : accounts.first.id);
       }
+    });
+  }
+
+  /// Quando arriverebbe la prossima copia ripetendo così: dopo oggi, contando
+  /// dall'ultima spesa della ripetizione (o da questa).
+  DateTime _nextFor(Repeat r) {
+    final rec = _rec;
+    if (rec?.nextDate != null && Repeat(rec!.unit, rec.every) == r) return rec.nextDate!;
+    final latest = _recLatest;
+    final anchor = latest == null || latest.id == _existing?.id ? _date : latest.date;
+    return r.firstAfter(anchor, DateTime.now());
+  }
+
+  Future<void> _pickRepeat() async {
+    // Senza, chiuso il foglio la tastiera tornerebbe sull'ultimo campo scritto.
+    FocusManager.instance.primaryFocus?.unfocus();
+    final pick = await pickRepeat(context, current: _repeat, nextFor: _nextFor);
+    if (pick == null || !mounted) return;
+    setState(() {
+      _repeat = pick.repeat;
+      _repeatTouched = true;
     });
   }
 
@@ -167,7 +206,7 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
         before: others + (wasHere ? old.amountCents : 0),
         after: others + cents,
       );
-      await _db.saveExpense(ExpensesCompanion(
+      final id = await _db.saveExpense(ExpensesCompanion(
         id: _existing == null ? const Value.absent() : Value(_existing!.id),
         amountCents: Value(cents),
         date: Value(day),
@@ -178,8 +217,19 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
         receiptPath: Value(receiptPath),
         ocrText: Value(_existing?.ocrText ?? widget.draft?.ocrText),
       ));
+      if (_existing == null ? _repeat != null : _repeatTouched) await _db.setRepeat(id, _repeat);
       // La prossima volta questo esercente avrà subito la categoria giusta.
       await _db.learnMerchant(merchantKey(merchant), _categoryId!);
+      // E il nome che hai scelto: se hai cambiato quello letto sullo scontrino
+      // con un altro esercente (es. "Cds S.p.A." -> "Famila"), lo ricorda.
+      final scanned = merchantKey(widget.draft?.scannedMerchant ?? '');
+      if (_existing == null && scanned.isNotEmpty && merchantKey(merchant).isNotEmpty) {
+        if (merchantKey(merchant) == scanned) {
+          await _db.forgetMerchantAlias(scanned);
+        } else {
+          await _db.learnMerchantAlias(scanned, merchant);
+        }
+      }
       await _db.setSetting('last_account', '$_accountId');
       if (!mounted) return;
       // Mostra il mese in cui è finita la spesa (uno scontrino vecchio
@@ -205,20 +255,11 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
   }
 
   Future<void> _delete() async {
-    final l = context.l10n;
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l.deleteExpenseTitle),
-        content: Text(l.deleteExpenseMessage),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l.delete)),
-        ],
-      ),
-    );
-    if (ok != true || _existing == null) return;
-    await _db.deleteExpense(_existing!.id);
+    final existing = _existing;
+    if (existing == null) return;
+    final how = await askDeleteExpense(context, _db, existing);
+    if (how == null) return;
+    await deleteExpense(_db, existing, how);
     final path = _existing!.receiptPath;
     if (path != null) {
       final f = File(path);
@@ -360,7 +401,7 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
                   ),
                   const SizedBox(height: 16),
                   ListTile(
-                    contentPadding: EdgeInsets.zero,
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 12),
                     leading: const Icon(Icons.event_outlined),
                     title: Text(formatDay(context, _date)),
                     subtitle: draft != null && draft.date == null
@@ -376,6 +417,12 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
                       );
                       if (d != null) setState(() => _date = d);
                     },
+                  ),
+                  RepeatRow(
+                    repeat: _repeat,
+                    next: _repeat == null ? null : _nextFor(_repeat!),
+                    stopping: _rec != null,
+                    onTap: _pickRepeat,
                   ),
                   const SizedBox(height: 8),
                   TextFormField(

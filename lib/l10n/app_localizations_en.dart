@@ -76,6 +76,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navCategories => 'Categories';
 
   @override
+  String get navTrends => 'Trends';
+
+  @override
   String get addScanTitle => 'Photograph a receipt';
 
   @override
@@ -1296,4 +1299,268 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get centerpieceObelisk => 'an obelisk';
+
+  @override
+  String get repeat => 'Repeat';
+
+  @override
+  String get repeatNever => 'Doesn\'t repeat';
+
+  @override
+  String get repeatCustom => 'Custom…';
+
+  @override
+  String get repeatCustomTag => 'Custom';
+
+  @override
+  String get repeatEveryTitle => 'Repeat every';
+
+  @override
+  String get repeatDone => 'Done';
+
+  @override
+  String repeatEveryDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Every $count days',
+      one: 'Every day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String repeatEveryWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Every $count weeks',
+      one: 'Every week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String repeatEveryMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Every $count months',
+      one: 'Every month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String repeatEveryYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Every $count years',
+      one: 'Every year',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unitDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'days',
+      one: 'day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unitWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'weeks',
+      one: 'week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unitMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'months',
+      one: 'month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unitYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'years',
+      one: 'year',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String repeatNext(String date) {
+    return 'Next: $date';
+  }
+
+  @override
+  String get repeatStops => 'No more will be added';
+
+  @override
+  String get recurring => 'Recurring';
+
+  @override
+  String recurringAddedOne(String name, String amount) {
+    return 'Added automatically: $name, $amount';
+  }
+
+  @override
+  String recurringAddedMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count expenses added automatically',
+      one: '1 expense added automatically',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String deleteRecurringMessage(String name, String repeat) {
+    return '$name repeats $repeat.';
+  }
+
+  @override
+  String get deleteOnlyThis => 'Only this one';
+
+  @override
+  String get deleteAlsoNext => 'This and future ones';
+
+  @override
+  String get repeatLess => 'One less';
+
+  @override
+  String get repeatMore => 'One more';
+
+  @override
+  String get forecastTitle => 'At this pace';
+
+  @override
+  String get forecastNotYet =>
+      'It appears after your first full month of expenses, and improves every month after that.';
+
+  @override
+  String get trendsEmptyTitle => 'Too early yet';
+
+  @override
+  String get trendsEmptyMessage =>
+      'After two weeks of expenses you will see here which days you spend the most; after your first full month, where the month is heading.';
+
+  @override
+  String forecastExpected(String amount) {
+    return 'About $amount by month end';
+  }
+
+  @override
+  String forecastRange(String low, String high) {
+    return 'Probably between $low and $high';
+  }
+
+  @override
+  String forecastBasedOn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Based on the last $count months',
+      one: 'Based on last month only: it improves over time',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get forecastThisMonth => 'This month';
+
+  @override
+  String get forecastLegend => 'Forecast';
+
+  @override
+  String get forecastTouchHint => 'Touch the chart to read a day';
+
+  @override
+  String forecastTipSpent(String day, String amount) {
+    return '$day: spent $amount';
+  }
+
+  @override
+  String forecastTipExpected(String day, String amount) {
+    return '$day: about $amount expected';
+  }
+
+  @override
+  String forecastTipLastMonth(String month, String amount) {
+    return '$month: $amount';
+  }
+
+  @override
+  String get limitsTitle => 'To stay within your limits';
+
+  @override
+  String get limitsHint =>
+      'What you have left, against what you usually spend from now to month end';
+
+  @override
+  String get limitsFits => 'fits';
+
+  @override
+  String get limitsOver => 'over';
+
+  @override
+  String get limitsLeft => 'what you have left';
+
+  @override
+  String limitsShort(String amount) {
+    return '$amount short';
+  }
+
+  @override
+  String limitsSpare(String amount) {
+    return '$amount to spare';
+  }
+
+  @override
+  String limitsAlreadyOver(String amount) {
+    return 'already $amount over';
+  }
+
+  @override
+  String limitsSemantics(String category, String left, String usual) {
+    return '$category: $left left, you usually spend $usual more';
+  }
+
+  @override
+  String get weekdaysTitle => 'When you spend';
+
+  @override
+  String weekdaysSubtitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Daily average, last $count weeks',
+      one: 'Daily average, last week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String weekdaysTop(String day, String amount) {
+    return 'Your top day is $day: $amount on average';
+  }
 }
