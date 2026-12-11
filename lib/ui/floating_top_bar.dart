@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../app_services.dart';
 import '../art/art_ui.dart';
+import 'glass.dart';
 
 /// La barra in alto: un titolo grande e le icone raccolte in una capsula
 /// sospesa, come la barra in basso; nelle pagine che si aprono sopra, a
@@ -71,12 +72,12 @@ class FloatingActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return Material(
-      color: scheme.surfaceContainer,
-      surfaceTintColor: Colors.transparent,
-      elevation: 2,
-      shape: StadiumBorder(side: BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.6))),
-      clipBehavior: Clip.antiAlias,
+    // Sotto le capsule in alto il contenuto sfuma: il vetro ha senso solo se
+    // dietro c'è il quadro.
+    return GlassSurface(
+      shape: const StadiumBorder(),
+      tint: scheme.surfaceContainer,
+      onlyOverArt: true,
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: children.length > 1 ? 2 : 0),
         child: Row(mainAxisSize: MainAxisSize.min, children: children),
@@ -115,7 +116,13 @@ class EdgeFade extends StatelessWidget {
           // (8 punti sotto la barra), così a riposo non sfuma niente. In
           // fondo: pieno fino a 24 punti sopra la capsula, sparito poco dopo
           // il suo bordo.
-          stops: [0, at(top - 16), at(top + 8), at(bottom - 24), at(bottom + 8), 1],
+          // Col vetro in basso il contenuto passa sotto la capsula, perché è
+          // lì che il vetro si vede: pieno fino a 16 punti dentro la capsula,
+          // sparito 8 punti prima del suo bordo basso, così tra la capsula e
+          // il fondo dello schermo non spunta niente.
+          stops: glassAvailable(context)
+              ? [0, at(top - 16), at(top + 8), at(bottom + 16), at(bottom + 56), 1]
+              : [0, at(top - 16), at(top + 8), at(bottom - 24), at(bottom + 8), 1],
         ).createShader(rect);
       },
       child: child,

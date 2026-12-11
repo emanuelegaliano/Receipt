@@ -17,12 +17,14 @@ import 'receipt/receipt_scanner.dart';
 import 'security/app_lock.dart';
 import 'security/lock_screens.dart';
 import 'ui/app_theme.dart';
+import 'ui/glass.dart';
 import 'ui/home_shell.dart';
 import 'ui/scan_flow.dart';
 import 'update/updater.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await loadGlass();
   PaintingBinding.instance.imageCache.maximumSizeBytes = imageCacheBytes;
   await initializeDateFormatting('it');
   await initializeDateFormatting('en');

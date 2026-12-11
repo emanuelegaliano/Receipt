@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import 'floating_bar.dart';
+import 'glass.dart';
 
 /// Una scelta del menu del +.
 class AddMenuItem {
@@ -143,7 +144,6 @@ class _Option extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final edge = BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.6));
     void choose() => Navigator.pop(context, item);
     return Semantics(
       container: true,
@@ -160,12 +160,9 @@ class _Option extends StatelessWidget {
               opacity: label,
               child: SlideTransition(
                 position: Tween(begin: const Offset(0.25, 0), end: Offset.zero).animate(label),
-                child: Material(
-                  color: scheme.surfaceContainerHigh,
-                  surfaceTintColor: Colors.transparent,
-                  elevation: 2,
-                  shape: StadiumBorder(side: edge),
-                  clipBehavior: Clip.antiAlias,
+                child: GlassSurface(
+                  shape: const StadiumBorder(),
+                  tint: scheme.surfaceContainerHigh,
                   child: InkWell(
                     onTap: choose,
                     child: Padding(
@@ -186,12 +183,9 @@ class _Option extends StatelessWidget {
                   offset: Offset(0, 24 * (1 - icon.value)),
                   child: Transform.scale(scale: 0.4 + 0.6 * icon.value, child: child),
                 ),
-                child: Material(
-                  color: scheme.surfaceContainerHigh,
-                  surfaceTintColor: Colors.transparent,
-                  elevation: 2,
-                  shape: CircleBorder(side: edge),
-                  clipBehavior: Clip.antiAlias,
+                child: GlassSurface(
+                  shape: const CircleBorder(),
+                  tint: scheme.surfaceContainerHigh,
                   child: InkWell(
                     onTap: choose,
                     child: SizedBox.square(

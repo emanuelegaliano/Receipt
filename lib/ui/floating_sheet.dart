@@ -3,9 +3,10 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import 'app_theme.dart';
+import 'glass.dart';
 
-/// I fogli dal basso dell'app: staccati dai bordi dello schermo e tondi su
-/// tutti gli angoli, con lo stesso fondo delle card. Si chiudono come gli
+/// I fogli dal basso dell'app: staccati dai bordi dello schermo, tondi su
+/// tutti gli angoli e di vetro, come la barra in basso. Si chiudono come gli
 /// altri: trascinando giù, toccando fuori o con indietro.
 Future<T?> showFloatingSheet<T>({
   required BuildContext context,
@@ -38,12 +39,10 @@ class FloatingSheet extends StatelessWidget {
     final bottom = math.max(media.viewInsets.bottom, media.padding.bottom) + 12;
     return Padding(
       padding: EdgeInsets.fromLTRB(12, 0, 12, bottom),
-      child: Material(
-        color: raisedSurface(scheme),
-        elevation: 3,
-        shadowColor: scheme.shadow,
+      child: GlassSurface(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(sheetRadius)),
-        clipBehavior: Clip.antiAlias,
+        tint: raisedSurface(scheme),
+        dense: true,
         child: MediaQuery(
           data: media.removePadding(removeBottom: true).removeViewInsets(removeBottom: true),
           child: Column(

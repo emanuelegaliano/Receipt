@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import '../app_services.dart';
 import '../ui/floating_sheet.dart';
 import '../ui/format.dart';
+import '../ui/glass.dart';
 import '../ui/l10n.dart';
 import '../update/update_ui.dart';
 import 'daily_art.dart';
@@ -53,7 +54,8 @@ class ArtBackground extends StatelessWidget {
                         scrolledUnderElevation: 0,
                       ),
                     ),
-              child: child,
+              // Le capsule in alto sono di vetro solo sopra il quadro.
+              child: GlassScope(art: file != null, child: child),
             ),
           ],
         );

@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:receipt_app/ui/app_theme.dart';
+import 'package:receipt_app/ui/floating_bar.dart';
 import 'package:receipt_app/ui/floating_sheet.dart';
 import 'package:receipt_app/ui/floating_top_bar.dart';
+import 'package:receipt_app/ui/glass.dart';
 
 /// I pezzi sospesi del nuovo aspetto: i fogli dal basso staccati dai bordi, la
 /// barra in alto delle pagine che si aprono sopra, le card e i campi del tema.
@@ -31,13 +33,14 @@ void main() {
     showFloatingSheet<void>(context: context, builder: (_) => const ListTile(title: Text('Ogni 2 settimane')));
     await tester.pumpAndSettle();
 
-    final card = find.descendant(of: find.byType(FloatingSheet), matching: find.byType(Material)).first;
+    final card = find.descendant(of: find.byType(FloatingSheet), matching: find.byType(GlassSurface));
     final rect = tester.getRect(card);
     expect(rect.left, 12);
     expect(rect.right, screen.width - 12);
     expect(rect.bottom, screen.height - gestures - 12);
-    final shape = tester.widget<Material>(card).shape! as RoundedRectangleBorder;
+    final shape = tester.widget<GlassSurface>(card).shape as RoundedRectangleBorder;
     expect(shape.borderRadius, BorderRadius.circular(sheetRadius), reason: 'tondo su tutti gli angoli');
+    expect(_isGlass(tester, card), isTrue, reason: 'sotto il foglio c\'è la pagina');
 
     // Per TalkBack il trattino è un pulsante che chiude il foglio.
     final dragHandle = find.descendant(
@@ -49,6 +52,76 @@ void main() {
     props.onTap!();
     await tester.pumpAndSettle();
     expect(find.text('Ogni 2 settimane'), findsNothing);
+  });
+
+  testWidgets('le capsule in alto sono di vetro solo sopra il quadro; con il contrasto elevato niente vetro', (tester) async {
+    Future<void> pump({required bool art, bool highContrast = false}) async {
+      await tester.pumpWidget(MaterialApp(
+        home: MediaQuery(
+          data: MediaQueryData(highContrast: highContrast),
+          child: GlassScope(
+            art: art,
+            child: Scaffold(
+              body: Column(children: [
+                FloatingActions(children: [IconButton(onPressed: () {}, icon: const Icon(Icons.info_outline))]),
+                // Come la barra in basso: il contenuto ci passa sotto.
+                const GlassSurface(shape: StadiumBorder(), tint: Colors.grey, child: SizedBox(width: 100, height: 64)),
+              ]),
+            ),
+          ),
+        ),
+      ));
+    }
+
+    final top = find.descendant(of: find.byType(FloatingActions), matching: find.byType(GlassSurface));
+    final bottom = find.byType(GlassSurface).last;
+
+    await pump(art: false);
+    expect(_isGlass(tester, top), isFalse, reason: 'su un fondo tutto uguale sarebbe un disco grigio');
+    expect(_isGlass(tester, bottom), isTrue);
+
+    await pump(art: true);
+    expect(_isGlass(tester, top), isTrue);
+
+    await pump(art: true, highContrast: true);
+    expect(_isGlass(tester, top), isFalse);
+    expect(_isGlass(tester, bottom), isFalse);
+  });
+
+  testWidgets('cambiando scheda la pillola si allunga verso la nuova e poi ci si ritira sopra', (tester) async {
+    var selected = 0;
+    await tester.pumpWidget(MaterialApp(
+      home: StatefulBuilder(
+        builder: (context, setState) => Scaffold(
+          bottomNavigationBar: FloatingNavBar(
+            items: const [
+              FloatingNavItem(icon: Icons.pie_chart_outline, selectedIcon: Icons.pie_chart, label: 'Uno'),
+              FloatingNavItem(icon: Icons.show_chart, selectedIcon: Icons.show_chart, label: 'Due'),
+              FloatingNavItem(icon: Icons.category_outlined, selectedIcon: Icons.category, label: 'Tre'),
+            ],
+            selectedIndex: selected,
+            onSelected: (i) => setState(() => selected = i),
+            addLabel: 'Aggiungi',
+            addItems: const [],
+          ),
+        ),
+      ),
+    ));
+    final pillFinder = find.byWidgetPredicate((w) => w is DecoratedBox && w.decoration is ShapeDecoration);
+    Rect pill() => tester.getRect(pillFinder);
+    double centerOf(String label) => tester.getCenter(find.text(label)).dx;
+
+    final start = pill();
+    expect(start.center.dx, moreOrLessEquals(centerOf('Uno'), epsilon: 1));
+
+    await tester.tap(find.text('Tre'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(pill().width, greaterThan(start.width * 1.5), reason: 'a metà corsa è allungata come una goccia');
+
+    await tester.pumpAndSettle();
+    expect(pill().width, moreOrLessEquals(start.width, epsilon: 0.5));
+    expect(pill().center.dx, moreOrLessEquals(centerOf('Tre'), epsilon: 1));
   });
 
   testWidgets('con la tastiera aperta il foglio le sta sopra', (tester) async {
@@ -114,4 +187,11 @@ void main() {
       expect((theme.inputDecorationTheme.focusedBorder! as UnderlineInputBorder).borderSide.color, theme.colorScheme.primary);
     });
   }
+}
+
+/// Di vetro: il Material sotto [surface] è un velo, senza ombra sua. Piena:
+/// colore pieno e ombra.
+bool _isGlass(WidgetTester tester, Finder surface) {
+  final material = tester.widget<Material>(find.descendant(of: surface, matching: find.byType(Material)).first);
+  return material.elevation == 0 && material.color!.a < 1;
 }

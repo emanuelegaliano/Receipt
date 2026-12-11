@@ -47,6 +47,9 @@ flutter:
     - assets/parser/
     - assets/art/
 
+  shaders:
+    - shaders/liquid_glass.frag
+
 # Il database è cifrato (vedi lib/security/vault.dart): al posto di SQLite
 # normale si usa SQLite3MultipleCiphers, che accetta PRAGMA key.
 hooks:
