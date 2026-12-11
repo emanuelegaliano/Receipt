@@ -16,59 +16,59 @@
     <!-- Top Subtle Ambient Glow -->
     <div class="fixed top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-96 bg-gradient-to-b from-forest-100/60 via-gold-50/40 to-transparent blur-3xl pointer-events-none -z-10"></div>
 
-    <!-- Header Navigation -->
-    <header class="sticky top-0 z-50 w-full backdrop-blur-md bg-white/90 border-b border-slate-200/80 transition-all">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+    <!-- Header Navigation: a glass capsule that floats above the page, like the bars in the app -->
+    <header class="sticky top-0 z-50 w-full px-3 sm:px-4 pt-3">
+      <div class="glass max-w-6xl mx-auto h-16 rounded-full pl-3 pr-3 sm:pl-4 flex items-center justify-between gap-4">
 
         <!-- Logo -->
         <a href="#" class="flex items-center gap-3 shrink-0 group">
-          <img src="./icon-192.png" alt="Receipt app icon" class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl shadow-md shadow-forest-600/20 group-hover:scale-105 transition-transform duration-200" />
+          <img src="./icon-192.png" alt="Receipt app icon" class="w-10 h-10 rounded-xl shadow-md shadow-forest-600/20 group-hover:scale-105 transition-transform duration-200" />
           <div class="flex items-center gap-2">
             <span class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900">Receipt</span>
-            <span class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-forest-50 text-forest-700 border border-forest-200/70">
+            <span class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-forest-50 text-forest-700">
               Android
             </span>
           </div>
         </a>
 
         <!-- Desktop Navigation Links -->
-        <nav class="hidden lg:flex items-center gap-6 xl:gap-8 text-sm font-medium text-slate-600 shrink-0">
-          <a href="#features" class="hover:text-forest-600 transition-colors whitespace-nowrap">Features</a>
-          <a href="#how-it-works" class="hover:text-forest-600 transition-colors whitespace-nowrap">How It Works</a>
-          <a href="#download" class="hover:text-forest-600 transition-colors whitespace-nowrap">Download</a>
-          <a href="#origin" class="hover:text-forest-600 transition-colors whitespace-nowrap">PyReceipt</a>
+        <nav class="hidden lg:flex items-center gap-1 text-sm font-medium text-slate-600 shrink-0">
+          <a href="#features" class="px-3.5 py-2 rounded-full hover:text-slate-900 hover:bg-slate-900/5 transition-colors whitespace-nowrap">Features</a>
+          <a href="#how-it-works" class="px-3.5 py-2 rounded-full hover:text-slate-900 hover:bg-slate-900/5 transition-colors whitespace-nowrap">How It Works</a>
+          <a href="#download" class="px-3.5 py-2 rounded-full hover:text-slate-900 hover:bg-slate-900/5 transition-colors whitespace-nowrap">Download</a>
+          <a href="#origin" class="px-3.5 py-2 rounded-full hover:text-slate-900 hover:bg-slate-900/5 transition-colors whitespace-nowrap">PyReceipt</a>
         </nav>
 
         <!-- Header CTA Buttons -->
-        <div class="hidden sm:flex items-center gap-2.5 shrink-0">
+        <div class="hidden sm:flex items-center gap-2 shrink-0">
           <a href="https://github.com/emanuelegaliano/Receipt" target="_blank" rel="noopener noreferrer"
-             class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold text-slate-700 hover:text-slate-950 bg-slate-100 hover:bg-slate-200/80 border border-slate-200 transition-all whitespace-nowrap">
+             class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-full text-xs font-semibold text-slate-700 hover:text-slate-950 bg-slate-900/5 hover:bg-slate-900/10 transition-all whitespace-nowrap">
             <i data-lucide="github" class="w-3.5 h-3.5"></i>
             <span>GitHub</span>
           </a>
           <a href="#download"
-             class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold text-white bg-forest-600 hover:bg-forest-700 shadow-sm shadow-forest-600/30 hover:shadow-md hover:shadow-forest-600/40 transition-all whitespace-nowrap">
+             class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-semibold text-white bg-forest-600 hover:bg-forest-700 shadow-sm shadow-forest-600/30 hover:shadow-md hover:shadow-forest-600/40 transition-all whitespace-nowrap">
             <i data-lucide="download" class="w-3.5 h-3.5"></i>
             <span>Download APK</span>
-            <span data-version class="text-[10px] font-mono bg-forest-500/90 text-white px-1.5 rounded font-bold">v0.1.0</span>
+            <span data-version class="text-[10px] font-mono bg-white/20 text-white px-1.5 rounded-full font-bold">v0.1.0</span>
           </a>
         </div>
 
         <!-- Mobile Menu Button -->
-        <button id="mobile-menu-btn" class="lg:hidden p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus:outline-none shrink-0" aria-label="Toggle Menu">
+        <button id="mobile-menu-btn" class="lg:hidden p-2.5 rounded-full text-slate-600 hover:text-slate-900 hover:bg-slate-900/5 focus:outline-none shrink-0" aria-label="Toggle Menu">
           <i data-lucide="menu" class="w-6 h-6"></i>
         </button>
       </div>
 
-      <!-- Mobile Dropdown Menu -->
-      <div id="mobile-menu" class="hidden lg:hidden border-t border-slate-200 bg-white px-4 pt-3 pb-6 space-y-3 shadow-lg">
+      <!-- Mobile Dropdown Menu: a glass card under the capsule -->
+      <div id="mobile-menu" class="hidden lg:hidden glass max-w-6xl mx-auto mt-2 rounded-3xl px-5 pt-3 pb-5 space-y-1">
         <a href="#features" class="block py-2 text-base font-medium text-slate-700 hover:text-forest-600">Features</a>
         <a href="#how-it-works" class="block py-2 text-base font-medium text-slate-700 hover:text-forest-600">How It Works</a>
         <a href="#download" class="block py-2 text-base font-medium text-slate-700 hover:text-forest-600">Download</a>
         <a href="#origin" class="block py-2 text-base font-medium text-slate-700 hover:text-forest-600">PyReceipt</a>
         <div class="pt-4 flex flex-col sm:hidden gap-2">
-          <a href="https://github.com/emanuelegaliano/Receipt" target="_blank" rel="noopener noreferrer" class="w-full text-center py-2.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-800">GitHub repository</a>
-          <a href="#download" class="w-full text-center py-2.5 rounded-lg text-xs font-semibold bg-forest-600 text-white">Download APK</a>
+          <a href="https://github.com/emanuelegaliano/Receipt" target="_blank" rel="noopener noreferrer" class="w-full text-center py-3 rounded-full text-xs font-medium bg-slate-900/5 text-slate-800">GitHub repository</a>
+          <a href="#download" class="w-full text-center py-3 rounded-full text-xs font-semibold bg-forest-600 text-white">Download APK</a>
         </div>
       </div>
     </header>
@@ -111,13 +111,13 @@
             <!-- Primary CTA -->
             <div class="flex flex-col sm:flex-row items-center justify-center gap-3 mb-5">
               <a href="https://github.com/emanuelegaliano/Receipt/releases/latest/download/receipt.apk"
-                 class="inline-flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-xl font-semibold text-white bg-forest-600 hover:bg-forest-700 shadow-lg shadow-forest-600/25 hover:shadow-xl hover:shadow-forest-600/35 hover:-translate-y-0.5 transition-all">
+                 class="inline-flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-full font-semibold text-white bg-forest-600 hover:bg-forest-700 shadow-lg shadow-forest-600/25 hover:shadow-xl hover:shadow-forest-600/35 hover:-translate-y-0.5 transition-all">
                 <i data-lucide="download" class="w-5 h-5"></i>
                 <span>Download APK</span>
                 <span data-version class="text-xs font-mono bg-forest-500/90 px-1.5 rounded">v0.1.0</span>
               </a>
               <a href="#how-it-works"
-                 class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-semibold text-slate-800 bg-white hover:bg-slate-50 border border-slate-200 shadow-sm transition-all">
+                 class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full font-semibold text-slate-800 bg-white hover:bg-slate-50 border border-slate-200 shadow-sm transition-all">
                 <span>See it in action</span>
                 <i data-lucide="arrow-right" class="w-5 h-5"></i>
               </a>
@@ -132,7 +132,7 @@
           <div class="relative max-w-5xl mx-auto">
             <div class="absolute -inset-1 bg-gradient-to-r from-forest-500/20 via-gold-400/20 to-forest-300/20 rounded-3xl blur-2xl opacity-60"></div>
 
-            <div class="relative bg-white rounded-2xl md:rounded-3xl border border-slate-200/90 shadow-2xl p-4 sm:p-8 lg:p-10 overflow-hidden bg-dot-pattern">
+            <div class="relative bg-white rounded-2xl md:rounded-3xl shadow-2xl p-4 sm:p-8 lg:p-10 overflow-hidden bg-dot-pattern">
 
               <!-- Window chrome -->
               <div class="flex items-center justify-between pb-6 border-b border-slate-100 mb-8">
@@ -251,7 +251,7 @@
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
 
             <!-- Card 1: On-device OCR -->
-            <div class="lg:col-span-2 bg-white rounded-3xl border border-slate-200/90 p-8 shadow-card hover:shadow-soft-md transition-all group">
+            <div class="lg:col-span-2 bg-white rounded-3xl p-8 shadow-card hover:shadow-soft-md transition-all group">
               <div class="flex items-start justify-between mb-6">
                 <div class="w-12 h-12 rounded-2xl bg-forest-50 border border-forest-100 flex items-center justify-center text-forest-600 group-hover:scale-110 transition-transform">
                   <i data-lucide="scan-text" class="w-6 h-6"></i>
@@ -265,7 +265,7 @@
               <p class="text-sm text-slate-600 mb-6 leading-relaxed">
                 The RapidOCR pipeline (detection, orientation, recognition) is ported to Dart and runs with ONNX Runtime on the phone. The PyReceipt parser then finds the total, the date and the shop, and reads from the receipt whether you paid by card or in cash. A scan takes about 3 seconds on a recent phone.
               </p>
-              <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4 font-mono text-xs overflow-x-auto">
+              <div class="bg-slate-100/80 rounded-2xl p-4 font-mono text-xs overflow-x-auto">
                 <table class="w-full text-left">
                   <thead>
                     <tr class="text-slate-400 border-b border-slate-200">
@@ -285,7 +285,7 @@
             </div>
 
             <!-- Card 2: Private by design -->
-            <div class="bg-white rounded-3xl border border-slate-200/90 p-8 shadow-card hover:shadow-soft-md transition-all group flex flex-col justify-between">
+            <div class="bg-white rounded-3xl p-8 shadow-card hover:shadow-soft-md transition-all group flex flex-col justify-between">
               <div>
                 <div class="flex items-center justify-between mb-6">
                   <div class="w-12 h-12 rounded-2xl bg-gold-50 border border-gold-100 flex items-center justify-center text-gold-600 group-hover:scale-110 transition-transform">
@@ -299,14 +299,14 @@
                 </p>
               </div>
               <div class="space-y-2 pt-2 text-xs">
-                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 flex items-center gap-2"><i data-lucide="lock" class="w-4 h-4 text-forest-600"></i> Password set on first launch</div>
-                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 flex items-center gap-2"><i data-lucide="fingerprint" class="w-4 h-4 text-forest-600"></i> Optional fingerprint unlock</div>
-                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 flex items-center gap-2"><i data-lucide="database" class="w-4 h-4 text-forest-600"></i> Local SQLite database</div>
+                <div class="p-2.5 rounded-2xl bg-slate-100/80 text-slate-700 flex items-center gap-2"><i data-lucide="lock" class="w-4 h-4 text-forest-600"></i> Password set on first launch</div>
+                <div class="p-2.5 rounded-2xl bg-slate-100/80 text-slate-700 flex items-center gap-2"><i data-lucide="fingerprint" class="w-4 h-4 text-forest-600"></i> Optional fingerprint unlock</div>
+                <div class="p-2.5 rounded-2xl bg-slate-100/80 text-slate-700 flex items-center gap-2"><i data-lucide="database" class="w-4 h-4 text-forest-600"></i> Local SQLite database</div>
               </div>
             </div>
 
             <!-- Card 3: Categories that learn -->
-            <div class="bg-white rounded-3xl border border-slate-200/90 p-8 shadow-card hover:shadow-soft-md transition-all group">
+            <div class="bg-white rounded-3xl p-8 shadow-card hover:shadow-soft-md transition-all group">
               <div class="w-12 h-12 rounded-2xl bg-forest-50 border border-forest-100 flex items-center justify-center text-forest-600 group-hover:scale-110 transition-transform mb-6">
                 <i data-lucide="tag" class="w-6 h-6"></i>
               </div>
@@ -337,7 +337,7 @@
             </div>
 
             <!-- Card 4: Monthly limits & summary -->
-            <div class="lg:col-span-2 bg-white rounded-3xl border border-slate-200/90 p-8 shadow-card hover:shadow-soft-md transition-all group">
+            <div class="lg:col-span-2 bg-white rounded-3xl p-8 shadow-card hover:shadow-soft-md transition-all group">
               <div class="flex items-center gap-3 mb-6">
                 <div class="w-12 h-12 rounded-2xl bg-gold-50 border border-gold-100 flex items-center justify-center text-gold-600 group-hover:scale-110 transition-transform shrink-0">
                   <i data-lucide="gauge" class="w-6 h-6"></i>
@@ -348,24 +348,24 @@
                 </div>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5">
-                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                <div class="p-4 rounded-2xl bg-slate-100/80">
                   <div class="text-xs text-slate-500 font-medium mb-1">Spent in October</div>
                   <div class="text-xl font-bold text-slate-900">€666.63</div>
                   <div class="text-[11px] text-slate-600 font-semibold flex items-center gap-1 mt-1"><i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i> +109% vs September</div>
                 </div>
-                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                <div class="p-4 rounded-2xl bg-slate-100/80">
                   <div class="text-xs text-slate-500 font-medium mb-1">Restaurants & bars</div>
                   <div class="text-xl font-bold text-slate-900">85% used</div>
                   <div class="text-[11px] text-gold-700 font-semibold flex items-center gap-1 mt-1"><i data-lucide="bell" class="w-3.5 h-3.5"></i> €22.04 left of €150</div>
                 </div>
-                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                <div class="p-4 rounded-2xl bg-slate-100/80">
                   <div class="text-xs text-slate-500 font-medium mb-1">Leisure</div>
                   <div class="text-xl font-bold text-slate-900">Over limit</div>
                   <div class="text-[11px] text-red-700 font-semibold flex items-center gap-1 mt-1"><i data-lucide="bell" class="w-3.5 h-3.5"></i> €10.89 over €100</div>
                 </div>
               </div>
               <!-- Mini category bar, drawn like the one in the app -->
-              <div class="p-4 rounded-2xl border border-slate-200">
+              <div class="p-4 rounded-2xl bg-slate-100/80">
                 <div class="flex justify-between text-sm font-semibold text-slate-800 mb-2"><span>Restaurants & bars</span><span>€127.96</span></div>
                 <div class="relative h-[18px]">
                   <div class="absolute inset-x-0 top-[4px] h-[10px] rounded bg-slate-100"></div>
@@ -382,7 +382,7 @@
             </div>
 
             <!-- Card 5: Backup -->
-            <div class="bg-white rounded-3xl border border-slate-200/90 p-8 shadow-card hover:shadow-soft-md transition-all group flex flex-col justify-between">
+            <div class="bg-white rounded-3xl p-8 shadow-card hover:shadow-soft-md transition-all group flex flex-col justify-between">
               <div>
                 <div class="w-12 h-12 rounded-2xl bg-forest-50 border border-forest-100 flex items-center justify-center text-forest-600 group-hover:scale-110 transition-transform mb-6">
                   <i data-lucide="archive" class="w-6 h-6"></i>
@@ -399,7 +399,7 @@
             </div>
 
             <!-- Card 6: Language & look -->
-            <div class="lg:col-span-2 bg-white rounded-3xl border border-slate-200/90 p-8 shadow-card hover:shadow-soft-md transition-all group">
+            <div class="lg:col-span-2 bg-white rounded-3xl p-8 shadow-card hover:shadow-soft-md transition-all group">
               <div class="flex items-center gap-3 mb-6">
                 <div class="w-12 h-12 rounded-2xl bg-gold-50 border border-gold-100 flex items-center justify-center text-gold-600 group-hover:scale-110 transition-transform shrink-0">
                   <i data-lucide="languages" class="w-6 h-6"></i>
@@ -410,7 +410,7 @@
                 </div>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                <div class="p-4 rounded-2xl bg-slate-100/80">
                   <div class="text-xs text-slate-500 font-medium mb-2">App language</div>
                   <div class="flex flex-wrap gap-1.5 text-xs font-semibold">
                     <span class="px-2 py-1 rounded-md bg-white border border-slate-200 text-slate-600">System</span>
@@ -418,11 +418,11 @@
                     <span class="px-2 py-1 rounded-md bg-white border border-slate-200 text-slate-600">Italiano</span>
                   </div>
                 </div>
-                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                <div class="p-4 rounded-2xl bg-slate-100/80">
                   <div class="text-xs text-slate-500 font-medium mb-2">Theme</div>
                   <div class="flex items-center gap-2 text-xs font-semibold text-slate-700"><i data-lucide="moon" class="w-4 h-4 text-forest-600"></i> System · Light · Dark</div>
                 </div>
-                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                <div class="p-4 rounded-2xl bg-slate-100/80">
                   <div class="text-xs text-slate-500 font-medium mb-2">Accent colour</div>
                   <div class="flex gap-1.5">
                     <span class="w-5 h-5 rounded-full bg-[#2E7D5B] ring-2 ring-offset-1 ring-slate-800"></span>
@@ -548,19 +548,19 @@
                   One row per category, all on the same scale: the longer the bar, the more you spent. Each row packs the whole story into a few marks.
                 </p>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-start gap-3">
+                  <div class="p-3 rounded-2xl bg-slate-100/80 flex items-start gap-3">
                     <span class="mt-1 w-6 h-2.5 rounded-sm bg-forest-500 shrink-0"></span>
                     <span class="text-slate-700"><strong>The bar</strong> is what you spent this month, with the amount on the right.</span>
                   </div>
-                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-start gap-3">
+                  <div class="p-3 rounded-2xl bg-slate-100/80 flex items-start gap-3">
                     <span class="mt-1 w-3 h-3 rounded-full bg-slate-800 ring-2 ring-white shrink-0"></span>
                     <span class="text-slate-700"><strong>The dot</strong> marks where you were last month.</span>
                   </div>
-                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-start gap-3">
+                  <div class="p-3 rounded-2xl bg-slate-100/80 flex items-start gap-3">
                     <span class="mt-0.5 w-[3px] h-4 rounded bg-slate-800 shrink-0 ml-1.5 mr-1"></span>
                     <span class="text-slate-700"><strong>The tick</strong> is your monthly limit; the bar turns amber at 80% and red past it.</span>
                   </div>
-                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-start gap-3">
+                  <div class="p-3 rounded-2xl bg-slate-100/80 flex items-start gap-3">
                     <i data-lucide="info" class="w-4 h-4 text-forest-600 shrink-0 mt-0.5"></i>
                     <span class="text-slate-700"><strong>The line below</strong> spells it out: “+€71.56 vs September · €22.04 left”.</span>
                   </div>
@@ -577,7 +577,7 @@
                 </div>
                 <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Locked, Private, Your Colours</h3>
                 <p class="text-slate-600 leading-relaxed text-base">
-                  Receipt locks itself when you leave it, and opens with your password or fingerprint. Choose light, dark or system theme and one of six accent colours.
+                  Receipt locks itself when you leave it, and opens with your password or fingerprint. Choose light, dark or system theme and any accent colour, picked from a colour wheel.
                 </p>
                 <ul class="space-y-3 text-sm text-slate-700 font-medium">
                   <li class="flex items-start gap-3"><div class="w-5 h-5 rounded-md bg-forest-100 text-forest-700 flex items-center justify-center shrink-0 mt-0.5"><i data-lucide="check" class="w-3.5 h-3.5"></i></div><span>Only a salted PBKDF2 hash of the password is stored, in the Android Keystore.</span></li>
@@ -619,7 +619,7 @@
           <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
 
             <!-- Download card -->
-            <div class="bg-white rounded-3xl border border-slate-200 p-8 shadow-card hover:shadow-soft-lg hover:border-forest-300 transition-all flex flex-col justify-between">
+            <div class="bg-white rounded-3xl p-8 shadow-card hover:shadow-soft-lg transition-all flex flex-col justify-between">
               <div>
                 <div class="flex items-center gap-3 mb-4">
                   <img src="./icon-192.png" alt="" class="w-12 h-12 rounded-xl shadow-sm" />
@@ -638,7 +638,7 @@
                 </div>
               </div>
               <a href="https://github.com/emanuelegaliano/Receipt/releases/latest/download/receipt.apk"
-                 class="inline-flex items-center justify-center gap-2 w-full py-3 rounded-xl font-semibold text-white bg-forest-600 hover:bg-forest-700 shadow-sm shadow-forest-600/30 transition-all">
+                 class="inline-flex items-center justify-center gap-2 w-full py-3 rounded-full font-semibold text-white bg-forest-600 hover:bg-forest-700 shadow-sm shadow-forest-600/30 transition-all">
                 <i data-lucide="download" class="w-4 h-4"></i>
                 <span>Download the latest APK</span>
               </a>
@@ -646,7 +646,7 @@
             </div>
 
             <!-- Install steps -->
-            <div class="bg-white rounded-3xl border border-slate-200 p-8 shadow-card flex flex-col justify-between">
+            <div class="bg-white rounded-3xl p-8 shadow-card flex flex-col justify-between">
               <div>
                 <h3 class="text-lg font-bold text-slate-900 mb-4">How to install</h3>
                 <ol class="space-y-3 text-sm text-slate-700">
@@ -656,7 +656,7 @@
                   <li class="flex gap-3"><span class="w-6 h-6 rounded-full bg-gold-100 text-gold-800 flex items-center justify-center text-xs font-bold shrink-0">4</span><span>To update, install the new APK over the old one: your data stays.</span></li>
                 </ol>
               </div>
-              <div class="mt-6 p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600">
+              <div class="mt-6 p-3 rounded-2xl bg-slate-100/80 text-[11px] text-slate-600">
                 <div class="flex items-center gap-1.5 font-semibold text-slate-800 mb-1"><i data-lucide="key-round" class="w-3.5 h-3.5 text-forest-600"></i> Signing certificate (SHA-256)</div>
                 <code class="font-mono break-all">03:F0:2B:FF:43:57:52:E7:72:07:89:B7:10:26:B3:85:1F:B1:DA:46:70:9F:EC:16:DE:F5:A9:A5:EC:B6:0C:66</code>
               </div>
@@ -673,20 +673,20 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8">
 
-            <div class="rounded-3xl border border-slate-200 p-8 bg-gradient-to-br from-white to-forest-50/60 shadow-card">
+            <div class="rounded-3xl p-8 bg-gradient-to-br from-white to-forest-50/60 shadow-card">
               <span class="text-xs font-bold uppercase tracking-wider text-forest-700">Where it comes from</span>
               <h3 class="text-2xl font-extrabold text-slate-900 tracking-tight mt-2 mb-3">From the original idea of PyReceipt</h3>
               <p class="text-sm text-slate-600 leading-relaxed mb-6">
                 Receipt brings PyReceipt, a lightweight Python receipt reader with a Telegram assistant, to Android. The OCR pipeline and the receipt parser were ported to Dart, with fixes for tilted photos, shop names and Italian receipts.
               </p>
               <a href="https://emanuelegaliano.github.io/PyReceiptWebsitePage/" target="_blank" rel="noopener noreferrer"
-                 class="inline-flex items-center gap-2 px-5 py-3 rounded-xl font-semibold text-sm text-forest-800 bg-forest-50 hover:bg-forest-100 border border-forest-200 transition-all">
+                 class="inline-flex items-center gap-2 px-5 py-3 rounded-full font-semibold text-sm text-forest-800 bg-forest-50 hover:bg-forest-100 border border-forest-200 transition-all">
                 <span>Visit the PyReceipt website</span>
                 <i data-lucide="external-link" class="w-4 h-4"></i>
               </a>
             </div>
 
-            <div class="rounded-3xl border border-slate-200 p-8 bg-white shadow-card flex flex-col justify-between">
+            <div class="rounded-3xl p-8 bg-white shadow-card flex flex-col justify-between">
               <div class="flex items-center gap-4 mb-6">
                 <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-forest-700 to-gold-400 flex items-center justify-center text-white font-bold text-xl shadow-md shrink-0">EG</div>
                 <div>
@@ -696,11 +696,11 @@
               </div>
               <div class="flex flex-wrap gap-3">
                 <a href="https://github.com/emanuelegaliano/Receipt" target="_blank" rel="noopener noreferrer"
-                   class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-xs text-slate-800 bg-slate-100 hover:bg-forest-600 hover:text-white border border-slate-200/80 transition-all">
+                   class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full font-semibold text-xs text-slate-800 bg-slate-100 hover:bg-forest-600 hover:text-white border border-slate-200/80 transition-all">
                   <i data-lucide="github" class="w-4 h-4"></i><span>Receipt on GitHub</span>
                 </a>
                 <a href="https://emanuelegaliano.github.io/" target="_blank" rel="noopener noreferrer"
-                   class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-xs text-gold-800 bg-gold-50 hover:bg-gold-100 border border-gold-200 transition-all">
+                   class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full font-semibold text-xs text-gold-800 bg-gold-50 hover:bg-gold-100 border border-gold-200 transition-all">
                   <span>Creator portfolio</span><i data-lucide="external-link" class="w-3.5 h-3.5"></i>
                 </a>
               </div>
