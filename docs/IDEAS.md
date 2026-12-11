@@ -3,13 +3,6 @@
 By importance, from 1 to 10. The letter is the size, where it is known: S
 hours, M days, L a week or more.
 
-- **[7 · S] The APK is about 120 MB**. The release is already built for arm64
-  only (`--target-platform android-arm64` in `.github/workflows/release.yml`),
-  but that applies to Flutter's libraries, not to ONNX Runtime: v0.4.1 still
-  carries it for x86_64 (35 MB) and armeabi-v7a (20 MB), which no phone
-  running the app uses. `abiFilters` = `arm64-v8a` on the release build type
-  (`android/app/build.gradle.kts`) should bring it to about 70 MB. The in-app
-  update downloads the whole APK every time.
 - **[7 · S] Category suggestion: missing keywords and a tie-break**
   (`defaultCategories` in `lib/data/database.dart`, `suggestCategory` in
   `lib/receipt/categorizer.dart`). New keywords: «officina», «gommista»,
