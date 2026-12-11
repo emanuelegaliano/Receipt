@@ -26,6 +26,20 @@ hours, M days, L a week or more.
   scanned, and at the end the year's island with the reward at its centre.
   Shareable as an image, without amounts. Comes after the island. The app has
   existed since November 2026, so the first full year to recap is 2027.
+- **[4 · M] Badges (achievements)**: small rewards for the habits the app
+  wants to encourage, collected in one place (next to the island, or a page
+  of their own) and announced with a short message when earned. Examples:
+  the first scanned receipt; 10, 100 and 500 receipts; a week with something
+  recorded every day; the first recurring expense; the first month within
+  the limits, then 3, 6 and 12 in a row; a full island; a year with Receipt.
+  Never for spending or for a low total: not recording would look like
+  saving, the problem the island already solves, so the limits badges use
+  its "recorded well" rule. Computed on the phone from the expenses, so
+  existing users find the ones they already earned; only which ones were
+  announced is stored, so none is announced twice. No network, no
+  leaderboards. Pixel art like the island's plants. To decide: how many to
+  start with (a dozen is enough), whether some stay hidden until earned, and
+  whether Rewind shows those earned in the year.
 - **[4 · S] "Salute" (health) has a default red that can be confused with
   "over limit"**. A new default reaches only new installs; existing users
   change it with the colour wheel.

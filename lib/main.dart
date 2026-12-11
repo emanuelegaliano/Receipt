@@ -16,12 +16,15 @@ import 'l10n/app_localizations.dart';
 import 'receipt/receipt_scanner.dart';
 import 'security/app_lock.dart';
 import 'security/lock_screens.dart';
+import 'ui/app_theme.dart';
+import 'ui/glass.dart';
 import 'ui/home_shell.dart';
 import 'ui/scan_flow.dart';
 import 'update/updater.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await loadGlass();
   PaintingBinding.instance.imageCache.maximumSizeBytes = imageCacheBytes;
   await initializeDateFormatting('it');
   await initializeDateFormatting('en');
@@ -135,19 +138,11 @@ class ReceiptApp extends StatelessWidget {
     return ValueListenableBuilder(
       valueListenable: AppServices.of(context).appearance,
       builder: (context, appearance, _) {
-        ThemeData theme(Brightness b) {
-          final base = ThemeData(colorSchemeSeed: appearance.seed, brightness: b, useMaterial3: true);
-          return base.copyWith(
-            inputDecorationTheme: const InputDecorationTheme(border: OutlineInputBorder()),
-            cardTheme: base.cardTheme.copyWith(margin: EdgeInsets.zero),
-          );
-        }
-
         return MaterialApp(
           title: 'Receipt',
           debugShowCheckedModeBanner: false,
-          theme: theme(Brightness.light),
-          darkTheme: theme(Brightness.dark),
+          theme: appTheme(appearance.seed, Brightness.light),
+          darkTheme: appTheme(appearance.seed, Brightness.dark),
           themeMode: appearance.mode,
           builder: (context, child) => LockGate(lock: AppServices.of(context).lock, child: child!),
           locale: appearance.locale,

@@ -2,6 +2,31 @@
 
 What changes in Receipt, one section per published version.
 
+## 0.6.0
+
+### New
+- A new look, with bars that float above the pages:
+  - The bottom bar is a capsule away from the screen edges, with the + in a round button next to it. When you
+    switch tab, the highlight slides to the new one like a drop.
+  - The + opens a menu of its own: the three choices (photograph a receipt, choose from gallery, enter manually) pop
+    up above it and the + turns into an x. Back, the x or a tap outside closes it.
+  - The bottom bar, the + and its menu and the windows that open from the bottom are made of glass: the page shows
+    through, blurred, bent at the edges and a little more colourful. The icons at the top are glass over the
+    painting and solid on the other pages. With high contrast on, everything is solid.
+  - Large titles, with the icons at the top in a floating capsule. The content scrolls under the bars and fades out.
+    Pages opened on top (Transactions, Settings, the expense form, the scan, the island) have back in a floating
+    circle.
+
+### Changed
+- Grey backgrounds. The colour you choose in the settings stays on what should stand out (the +, the chosen tab,
+  buttons, switches, the selected month), while backgrounds, cards and bars are true greys, nearly white in light
+  mode and nearly black in dark mode.
+- Rounder cards without a border. Categories, each day of Transactions and each Settings section are grouped in one
+  card.
+- The windows that open from the bottom are detached from the screen edges and rounded on all corners, above the
+  keyboard when it is open. Text fields are filled and rounded.
+- Messages at the bottom appear above the bar, and the empty-month hint points to the +.
+
 ## 0.5.0
 
 ### New

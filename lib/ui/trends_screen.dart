@@ -4,6 +4,8 @@ import '../app_services.dart';
 import '../data/database.dart';
 import '../data/forecast.dart';
 import '../data/weekdays.dart';
+import 'floating_bar.dart';
+import 'floating_top_bar.dart';
 import 'forecast_ui.dart';
 import 'l10n.dart';
 import 'weekday_card.dart';
@@ -38,45 +40,49 @@ class _TrendsScreenState extends State<TrendsScreen> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: Text(l.navTrends)),
-      body: StreamBuilder<List<Category>>(
-        stream: _categories,
-        builder: (context, catSnap) => StreamBuilder<ForecastInput>(
-          stream: _input,
-          builder: (context, snap) {
-            final input = snap.data;
-            final categories = catSnap.data;
-            if (input == null || categories == null) return const SizedBox.shrink();
-            final limits = {
-              for (final c in categories)
-                if (!c.archived && c.monthlyLimitCents != null) c.id: c.monthlyLimitCents!,
-            };
-            final forecast = forecastMonth(input, _now, limits);
-            // Le spese dell'input bastano: coprono gli ultimi 12 mesi.
-            final first = input.firstExpense;
-            final weekdays = first == null ? null : weekdaySpending(input.facts, first: first, end: _now);
-            if (forecast == null && weekdays == null) {
+      extendBodyBehindAppBar: true,
+      appBar: FloatingAppBar(title: l.navTrends),
+      body: EdgeFade(
+        child: StreamBuilder<List<Category>>(
+          stream: _categories,
+          builder: (context, catSnap) => StreamBuilder<ForecastInput>(
+            stream: _input,
+            builder: (context, snap) {
+              final input = snap.data;
+              final categories = catSnap.data;
+              if (input == null || categories == null) return const SizedBox.shrink();
+              final limits = {
+                for (final c in categories)
+                  if (!c.archived && c.monthlyLimitCents != null) c.id: c.monthlyLimitCents!,
+              };
+              final forecast = forecastMonth(input, _now, limits);
+              // Le spese dell'input bastano: coprono gli ultimi 12 mesi.
+              final first = input.firstExpense;
+              final weekdays = first == null ? null : weekdaySpending(input.facts, first: first, end: _now);
+              if (forecast == null && weekdays == null) {
+                return ListView(
+                  padding: EdgeInsets.only(top: topClearance(context), bottom: bottomClearance(context)),
+                  children: [
+                    EmptyState(icon: Icons.insights_outlined, title: l.trendsEmptyTitle, message: l.trendsEmptyMessage),
+                  ],
+                );
+              }
               return ListView(
+                padding: EdgeInsets.fromLTRB(16, topClearance(context), 16, bottomClearance(context)),
                 children: [
-                  EmptyState(icon: Icons.insights_outlined, title: l.trendsEmptyTitle, message: l.trendsEmptyMessage),
+                  ForecastCard(forecast: forecast),
+                  if (forecast != null && forecast.categories.isNotEmpty) ...[
+                    const SizedBox(height: 16),
+                    LimitsCard(forecast: forecast, categories: categories),
+                  ],
+                  if (weekdays != null) ...[
+                    const SizedBox(height: 16),
+                    WeekdayCard(spending: weekdays),
+                  ],
                 ],
               );
-            }
-            return ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
-              children: [
-                ForecastCard(forecast: forecast),
-                if (forecast != null && forecast.categories.isNotEmpty) ...[
-                  const SizedBox(height: 16),
-                  LimitsCard(forecast: forecast, categories: categories),
-                ],
-                if (weekdays != null) ...[
-                  const SizedBox(height: 16),
-                  WeekdayCard(spending: weekdays),
-                ],
-              ],
-            );
-          },
+            },
+          ),
         ),
       ),
     );

@@ -5,9 +5,11 @@ import '../art/art_ui.dart';
 import '../data/recurring.dart';
 import '../security/app_lock.dart';
 import '../update/update_ui.dart';
+import 'add_menu.dart';
 import 'categories_screen.dart';
 import 'dashboard_screen.dart';
 import 'expense_form_screen.dart';
+import 'floating_bar.dart';
 import 'format.dart';
 import 'l10n.dart';
 import 'scan_flow.dart';
@@ -79,52 +81,6 @@ class _HomeShellState extends State<HomeShell> {
     ));
   }
 
-  void _openAddSheet() {
-    final l = context.l10n;
-    showModalBottomSheet<void>(
-      context: context,
-      useSafeArea: true,
-      showDragHandle: true,
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _AddOption(
-                icon: Icons.photo_camera_outlined,
-                title: l.addScanTitle,
-                subtitle: l.addScanSubtitle,
-                onTap: () {
-                  Navigator.pop(ctx);
-                  startScan(context, fromCamera: true);
-                },
-              ),
-              _AddOption(
-                icon: Icons.photo_library_outlined,
-                title: l.addGalleryTitle,
-                subtitle: l.addGallerySubtitle,
-                onTap: () {
-                  Navigator.pop(ctx);
-                  startScan(context, fromCamera: false);
-                },
-              ),
-              _AddOption(
-                icon: Icons.edit_outlined,
-                title: l.addManualTitle,
-                subtitle: l.addManualSubtitle,
-                onTap: () {
-                  Navigator.pop(ctx);
-                  Navigator.push(context, MaterialPageRoute(builder: (_) => const ExpenseFormScreen()));
-                },
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -144,57 +100,39 @@ class _HomeShellState extends State<HomeShell> {
             CategoriesScreen(),
           ],
         ),
-        floatingActionButton: FloatingActionButton.extended(
-          onPressed: _openAddSheet,
-          icon: const Icon(Icons.add),
-          label: Text(l.add),
-        ),
-        bottomNavigationBar: NavigationBar(
+        // Le schede scorrono sotto la barra sospesa.
+        extendBody: true,
+        bottomNavigationBar: FloatingNavBar(
           selectedIndex: _tab,
-          onDestinationSelected: (i) => setState(() => _tab = i),
-          destinations: [
-            NavigationDestination(
-              icon: const Icon(Icons.pie_chart_outline),
-              selectedIcon: const Icon(Icons.pie_chart),
-              label: l.navSummary,
+          onSelected: (i) => setState(() => _tab = i),
+          addLabel: l.add,
+          addItems: [
+            AddMenuItem(
+              icon: Icons.photo_camera_outlined,
+              label: l.addScanTitle,
+              hint: l.addScanSubtitle,
+              onSelected: () => startScan(context, fromCamera: true),
             ),
-            NavigationDestination(
-              icon: const Icon(Icons.insights_outlined),
-              selectedIcon: const Icon(Icons.insights),
-              label: l.navTrends,
+            AddMenuItem(
+              icon: Icons.photo_library_outlined,
+              label: l.addGalleryTitle,
+              hint: l.addGallerySubtitle,
+              onSelected: () => startScan(context, fromCamera: false),
             ),
-            NavigationDestination(
-              icon: const Icon(Icons.category_outlined),
-              selectedIcon: const Icon(Icons.category),
-              label: l.navCategories,
+            AddMenuItem(
+              icon: Icons.edit_outlined,
+              label: l.addManualTitle,
+              hint: l.addManualSubtitle,
+              onSelected: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ExpenseFormScreen())),
             ),
+          ],
+          items: [
+            FloatingNavItem(icon: Icons.pie_chart_outline, selectedIcon: Icons.pie_chart, label: l.navSummary),
+            FloatingNavItem(icon: Icons.insights_outlined, selectedIcon: Icons.insights, label: l.navTrends),
+            FloatingNavItem(icon: Icons.category_outlined, selectedIcon: Icons.category, label: l.navCategories),
           ],
         ),
       ),
-    );
-  }
-}
-
-class _AddOption extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-  const _AddOption({required this.icon, required this.title, required this.subtitle, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      leading: CircleAvatar(
-        backgroundColor: scheme.primaryContainer,
-        foregroundColor: scheme.onPrimaryContainer,
-        child: Icon(icon),
-      ),
-      title: Text(title),
-      subtitle: Text(subtitle),
-      onTap: onTap,
     );
   }
 }

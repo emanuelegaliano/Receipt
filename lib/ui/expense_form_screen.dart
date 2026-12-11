@@ -8,6 +8,8 @@ import '../app_services.dart';
 import '../data/budget.dart';
 import '../data/database.dart';
 import '../receipt/categorizer.dart';
+import 'floating_bar.dart';
+import 'floating_top_bar.dart';
 import 'format.dart';
 import 'l10n.dart';
 import 'repeat_ui.dart';
@@ -286,8 +288,9 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
     final title = _existing != null ? l.editExpense : (draft != null ? l.checkReceipt : l.newExpense);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(title),
+      extendBodyBehindAppBar: true,
+      appBar: FloatingAppBar(
+        title: title,
         actions: [
           if (_existing != null)
             IconButton(tooltip: l.delete, icon: const Icon(Icons.delete_outline), onPressed: _delete),
@@ -295,151 +298,156 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
       ),
       body: !_loaded
           ? const Center(child: CircularProgressIndicator())
-          : Form(
-              key: _formKey,
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                children: [
-                  if (draft != null || _existing?.receiptPath != null)
-                    _ReceiptPreview(
-                      bytes: draft?.imageBytes,
-                      path: _existing?.receiptPath,
-                      ocrText: draft?.ocrText ?? _existing?.ocrText,
-                      warnings: draft?.warnings ?? const [],
-                    ),
-                  if (draft != null || _existing?.receiptPath != null) const SizedBox(height: 16),
-                  TextFormField(
-                    controller: _amount,
-                    autofocus: draft == null && _existing == null,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    style: text.headlineMedium,
-                    decoration: InputDecoration(labelText: l.amount, prefixText: '€ '),
-                    validator: (v) {
-                      final c = parseCents(v ?? '');
-                      if (c == null || c == 0) return l.enterAmount;
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 16),
-                  RawAutocomplete<String>(
-                    textEditingController: _merchant,
-                    focusNode: _merchantFocus,
-                    optionsBuilder: (v) {
-                      final q = v.text.toLowerCase();
-                      if (q.isEmpty) return const Iterable<String>.empty();
-                      return _merchants.where((m) => m.toLowerCase().contains(q) && m.toLowerCase() != q).take(6);
-                    },
-                    onSelected: (_) => _resuggestCategory(),
-                    fieldViewBuilder: (context, controller, focus, onSubmit) => TextFormField(
-                      controller: controller,
-                      focusNode: focus,
-                      textCapitalization: TextCapitalization.words,
-                      decoration: InputDecoration(labelText: l.merchant, hintText: l.merchantHint),
-                      onFieldSubmitted: (_) => onSubmit(),
-                    ),
-                    optionsViewBuilder: (context, onSelected, options) => Align(
-                      alignment: Alignment.topLeft,
-                      child: Material(
-                        elevation: 4,
-                        borderRadius: BorderRadius.circular(12),
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(maxHeight: 240, maxWidth: MediaQuery.sizeOf(context).width - 32),
-                          child: ListView(
-                            padding: EdgeInsets.zero,
-                            shrinkWrap: true,
-                            children: [
-                              for (final o in options) ListTile(title: Text(o), onTap: () => onSelected(o)),
-                            ],
+          : EdgeFade(
+              child: Form(
+                key: _formKey,
+                // Il contesto dentro lo Scaffold: il suo padding in alto comprende la barra.
+                child: Builder(
+                  builder: (context) => ListView(
+                    padding: EdgeInsets.fromLTRB(16, topClearance(context), 16, bottomClearance(context)),
+                    children: [
+                      if (draft != null || _existing?.receiptPath != null)
+                        _ReceiptPreview(
+                          bytes: draft?.imageBytes,
+                          path: _existing?.receiptPath,
+                          ocrText: draft?.ocrText ?? _existing?.ocrText,
+                          warnings: draft?.warnings ?? const [],
+                        ),
+                      if (draft != null || _existing?.receiptPath != null) const SizedBox(height: 16),
+                      TextFormField(
+                        controller: _amount,
+                        autofocus: draft == null && _existing == null,
+                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                        style: text.headlineMedium,
+                        decoration: InputDecoration(labelText: l.amount, prefixText: '€ '),
+                        validator: (v) {
+                          final c = parseCents(v ?? '');
+                          if (c == null || c == 0) return l.enterAmount;
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 16),
+                      RawAutocomplete<String>(
+                        textEditingController: _merchant,
+                        focusNode: _merchantFocus,
+                        optionsBuilder: (v) {
+                          final q = v.text.toLowerCase();
+                          if (q.isEmpty) return const Iterable<String>.empty();
+                          return _merchants.where((m) => m.toLowerCase().contains(q) && m.toLowerCase() != q).take(6);
+                        },
+                        onSelected: (_) => _resuggestCategory(),
+                        fieldViewBuilder: (context, controller, focus, onSubmit) => TextFormField(
+                          controller: controller,
+                          focusNode: focus,
+                          textCapitalization: TextCapitalization.words,
+                          decoration: InputDecoration(labelText: l.merchant, hintText: l.merchantHint),
+                          onFieldSubmitted: (_) => onSubmit(),
+                        ),
+                        optionsViewBuilder: (context, onSelected, options) => Align(
+                          alignment: Alignment.topLeft,
+                          child: Material(
+                            elevation: 4,
+                            borderRadius: BorderRadius.circular(12),
+                            child: ConstrainedBox(
+                              constraints: BoxConstraints(maxHeight: 240, maxWidth: MediaQuery.sizeOf(context).width - 32),
+                              child: ListView(
+                                padding: EdgeInsets.zero,
+                                shrinkWrap: true,
+                                children: [
+                                  for (final o in options) ListTile(title: Text(o), onTap: () => onSelected(o)),
+                                ],
+                              ),
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  Text(l.category, style: text.titleSmall),
-                  if (_categoryReason != null && !_categoryTouched)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 2),
-                      child: Text(_categoryReason!, style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
-                    ),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      for (final c in _categories)
-                        ChoiceChip(
-                          avatar: Icon(iconOf(c), size: 18, color: Color(c.color)),
-                          label: Text(categoryLabel(c, l)),
-                          selected: _categoryId == c.id,
-                          onSelected: (_) => setState(() {
-                            _categoryId = c.id;
-                            _categoryTouched = true;
-                          }),
+                      const SizedBox(height: 20),
+                      Text(l.category, style: text.titleSmall),
+                      if (_categoryReason != null && !_categoryTouched)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 2),
+                          child: Text(_categoryReason!, style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
                         ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          for (final c in _categories)
+                            ChoiceChip(
+                              avatar: Icon(iconOf(c), size: 18, color: Color(c.color)),
+                              label: Text(categoryLabel(c, l)),
+                              selected: _categoryId == c.id,
+                              onSelected: (_) => setState(() {
+                                _categoryId = c.id;
+                                _categoryTouched = true;
+                              }),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 20),
+                      Text(l.paidWith, style: text.titleSmall),
+                      const SizedBox(height: 8),
+                      StreamBuilder<List<Account>>(
+                        stream: _db.watchAccounts(),
+                        builder: (context, snap) {
+                          final accounts = snap.data ?? const <Account>[];
+                          if (accounts.isEmpty) return const SizedBox(height: 40);
+                          return SegmentedButton<int>(
+                            segments: [
+                              for (final a in accounts)
+                                ButtonSegment(value: a.id, label: Text(accountLabel(a, l)), icon: Icon(accountIcon(a.kind))),
+                            ],
+                            selected: {?_accountId},
+                            emptySelectionAllowed: true,
+                            showSelectedIcon: false,
+                            onSelectionChanged: (s) => setState(() => _accountId = s.isEmpty ? _accountId : s.first),
+                          );
+                        },
+                      ),
+                      const SizedBox(height: 16),
+                      ListTile(
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+                        leading: const Icon(Icons.event_outlined),
+                        title: Text(formatDay(context, _date)),
+                        subtitle: draft != null && draft.date == null
+                            ? Text(l.dateNotFound, style: TextStyle(color: scheme.error))
+                            : null,
+                        trailing: const Icon(Icons.edit_calendar_outlined),
+                        onTap: () async {
+                          final d = await showDatePicker(
+                            context: context,
+                            initialDate: _date,
+                            firstDate: DateTime(2000),
+                            lastDate: DateTime.now(),
+                          );
+                          if (d != null) setState(() => _date = d);
+                        },
+                      ),
+                      RepeatRow(
+                        repeat: _repeat,
+                        next: _repeat == null ? null : _nextFor(_repeat!),
+                        stopping: _rec != null,
+                        onTap: _pickRepeat,
+                      ),
+                      const SizedBox(height: 8),
+                      TextFormField(
+                        controller: _note,
+                        decoration: InputDecoration(labelText: l.noteOptional),
+                        textCapitalization: TextCapitalization.sentences,
+                      ),
+                      const SizedBox(height: 24),
+                      FilledButton.icon(
+                        onPressed: _saving ? null : _save,
+                        icon: _saving
+                            ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                            : const Icon(Icons.check),
+                        label: Text(l.save),
+                        style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+                      ),
                     ],
                   ),
-                  const SizedBox(height: 20),
-                  Text(l.paidWith, style: text.titleSmall),
-                  const SizedBox(height: 8),
-                  StreamBuilder<List<Account>>(
-                    stream: _db.watchAccounts(),
-                    builder: (context, snap) {
-                      final accounts = snap.data ?? const <Account>[];
-                      if (accounts.isEmpty) return const SizedBox(height: 40);
-                      return SegmentedButton<int>(
-                        segments: [
-                          for (final a in accounts)
-                            ButtonSegment(value: a.id, label: Text(accountLabel(a, l)), icon: Icon(accountIcon(a.kind))),
-                        ],
-                        selected: {?_accountId},
-                        emptySelectionAllowed: true,
-                        showSelectedIcon: false,
-                        onSelectionChanged: (s) => setState(() => _accountId = s.isEmpty ? _accountId : s.first),
-                      );
-                    },
-                  ),
-                  const SizedBox(height: 16),
-                  ListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-                    leading: const Icon(Icons.event_outlined),
-                    title: Text(formatDay(context, _date)),
-                    subtitle: draft != null && draft.date == null
-                        ? Text(l.dateNotFound, style: TextStyle(color: scheme.error))
-                        : null,
-                    trailing: const Icon(Icons.edit_calendar_outlined),
-                    onTap: () async {
-                      final d = await showDatePicker(
-                        context: context,
-                        initialDate: _date,
-                        firstDate: DateTime(2000),
-                        lastDate: DateTime.now(),
-                      );
-                      if (d != null) setState(() => _date = d);
-                    },
-                  ),
-                  RepeatRow(
-                    repeat: _repeat,
-                    next: _repeat == null ? null : _nextFor(_repeat!),
-                    stopping: _rec != null,
-                    onTap: _pickRepeat,
-                  ),
-                  const SizedBox(height: 8),
-                  TextFormField(
-                    controller: _note,
-                    decoration: InputDecoration(labelText: l.noteOptional),
-                    textCapitalization: TextCapitalization.sentences,
-                  ),
-                  const SizedBox(height: 24),
-                  FilledButton.icon(
-                    onPressed: _saving ? null : _save,
-                    icon: _saving
-                        ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                        : const Icon(Icons.check),
-                    label: Text(l.save),
-                    style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-                  ),
-                ],
+                ),
               ),
             ),
     );
@@ -489,7 +497,7 @@ class _ReceiptPreviewState extends State<_ReceiptPreview> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final image = _image;
-    return Card.outlined(
+    return Card(
       clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -500,7 +508,7 @@ class _ReceiptPreviewState extends State<_ReceiptPreview> {
                 context,
                 MaterialPageRoute(
                   builder: (_) => Scaffold(
-                    appBar: AppBar(title: Text(context.l10n.receiptTitle)),
+                    appBar: FloatingAppBar(title: context.l10n.receiptTitle),
                     body: InteractiveViewer(maxScale: 6, child: Center(child: Image(image: image))),
                   ),
                 ),

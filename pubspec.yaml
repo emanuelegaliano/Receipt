@@ -1,7 +1,7 @@
 name: receipt_app
 description: "On-device receipt scanner and expense tracker for Android."
 publish_to: 'none'
-version: 0.5.0+10
+version: 0.6.0+11
 
 environment:
   sdk: ^3.13.7
@@ -46,6 +46,9 @@ flutter:
     - assets/models/
     - assets/parser/
     - assets/art/
+
+  shaders:
+    - shaders/liquid_glass.frag
 
 # Il database è cifrato (vedi lib/security/vault.dart): al posto di SQLite
 # normale si usa SQLite3MultipleCiphers, che accetta PRAGMA key.

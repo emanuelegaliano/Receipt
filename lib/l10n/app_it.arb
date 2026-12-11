@@ -162,7 +162,7 @@
   "summaryTitle": "Riepilogo",
   "settings": "Impostazioni",
   "noSpendingTitle": "Nessuna spesa questo mese",
-  "noSpendingMessage": "Tocca \"Aggiungi\" per fotografare uno scontrino o inserire una spesa a mano.",
+  "noSpendingMessage": "Tocca + in basso per fotografare uno scontrino o inserire una spesa a mano.",
   "spentThisMonth": "Speso questo mese",
   "sameAsMonth": "Come {prep, select, ad{ad} other{a}} {month}",
   "@sameAsMonth": {

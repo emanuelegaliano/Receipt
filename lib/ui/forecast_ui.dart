@@ -22,7 +22,7 @@ class ForecastCard extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final muted = text.bodySmall?.copyWith(color: scheme.onSurfaceVariant);
-    return Card.outlined(
+    return Card(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
         child: Column(
@@ -74,7 +74,7 @@ class LimitsCard extends StatelessWidget {
   const LimitsCard({super.key, required this.forecast, required this.categories});
 
   @override
-  Widget build(BuildContext context) => Card.outlined(
+  Widget build(BuildContext context) => Card(
     child: Padding(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
       child: _Limits(forecast: forecast, categories: categories),

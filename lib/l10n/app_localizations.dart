@@ -557,7 +557,7 @@ abstract class AppLocalizations {
   /// No description provided for @noSpendingMessage.
   ///
   /// In it, this message translates to:
-  /// **'Tocca \"Aggiungi\" per fotografare uno scontrino o inserire una spesa a mano.'**
+  /// **'Tocca + in basso per fotografare uno scontrino o inserire una spesa a mano.'**
   String get noSpendingMessage;
 
   /// No description provided for @spentThisMonth.

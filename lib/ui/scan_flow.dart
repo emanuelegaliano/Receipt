@@ -10,6 +10,7 @@ import '../app_services.dart';
 import '../receipt/categorizer.dart';
 import '../receipt/payment_detector.dart';
 import 'expense_form_screen.dart';
+import 'floating_top_bar.dart';
 import 'l10n.dart';
 
 /// Scatta o sceglie una foto e apre la schermata di lettura.
@@ -166,7 +167,7 @@ class _ScanProcessingScreenState extends State<ScanProcessingScreen> {
     final scheme = Theme.of(context).colorScheme;
     final l = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: Text(l.receiptTitle)),
+      appBar: FloatingAppBar(title: l.receiptTitle),
       body: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(

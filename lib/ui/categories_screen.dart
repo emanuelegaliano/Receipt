@@ -6,6 +6,9 @@ import '../art/art_ui.dart';
 import '../data/database.dart';
 import '../island/island_ui.dart';
 import 'color_wheel.dart';
+import 'floating_bar.dart';
+import 'floating_sheet.dart';
+import 'floating_top_bar.dart';
 import 'format.dart';
 import 'l10n.dart';
 import 'widgets.dart';
@@ -18,8 +21,9 @@ class CategoriesScreen extends StatelessWidget {
     final services = AppServices.of(context);
     final l = context.l10n;
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l.navCategories),
+      extendBodyBehindAppBar: true,
+      appBar: FloatingAppBar(
+        title: l.navCategories,
         actions: [
           const PaintingInfoButton(),
           IconButton(
@@ -29,55 +33,69 @@ class CategoriesScreen extends StatelessWidget {
           ),
         ],
       ),
-      body: ValueListenableBuilder<DateTime>(
-        valueListenable: services.month,
-        builder: (context, month, _) => StreamBuilder<List<ExpenseView>>(
-          stream: services.db.watchExpenses(month, nextMonth(month)),
-          builder: (context, expSnap) {
-            final totals = <int, int>{};
-            final counts = <int, int>{};
-            for (final e in expSnap.data ?? const <ExpenseView>[]) {
-              totals[e.category.id] = (totals[e.category.id] ?? 0) + e.expense.amountCents;
-              counts[e.category.id] = (counts[e.category.id] ?? 0) + 1;
-            }
-            return StreamBuilder<List<Category>>(
-              stream: services.db.watchCategories(),
-              builder: (context, snap) {
-                final cats = snap.data ?? const <Category>[];
-                return ListView(
-                  padding: const EdgeInsets.only(bottom: 96),
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-                      child: Text(
-                        l.categoriesIntro(month),
-                        style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
-                      ),
-                    ),
-                    for (final c in cats)
-                      ListTile(
-                        leading: CategoryAvatar(c),
-                        title: Text(categoryLabel(c, l)),
-                        subtitle: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(l.expenseCount(counts[c.id] ?? 0)),
-                            if (c.monthlyLimitCents != null) ...[
-                              const SizedBox(height: 6),
-                              BudgetBar(spent: totals[c.id] ?? 0, limit: c.monthlyLimitCents!, color: Color(c.color)),
-                              const SizedBox(height: 2),
-                              Text(l.monthlyLimitPerMonth(formatCents(context, c.monthlyLimitCents!))),
-                            ],
-                          ],
+      body: EdgeFade(
+        child: ValueListenableBuilder<DateTime>(
+          valueListenable: services.month,
+          builder: (context, month, _) => StreamBuilder<List<ExpenseView>>(
+            stream: services.db.watchExpenses(month, nextMonth(month)),
+            builder: (context, expSnap) {
+              final totals = <int, int>{};
+              final counts = <int, int>{};
+              for (final e in expSnap.data ?? const <ExpenseView>[]) {
+                totals[e.category.id] = (totals[e.category.id] ?? 0) + e.expense.amountCents;
+                counts[e.category.id] = (counts[e.category.id] ?? 0) + 1;
+              }
+              return StreamBuilder<List<Category>>(
+                stream: services.db.watchCategories(),
+                builder: (context, snap) {
+                  final cats = snap.data ?? const <Category>[];
+                  return ListView(
+                    padding: EdgeInsets.only(top: topClearance(context), bottom: bottomClearance(context)),
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                        child: Text(
+                          l.categoriesIntro(month),
+                          style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
                         ),
-                        trailing: Text(formatCents(context, totals[c.id] ?? 0), style: Theme.of(context).textTheme.titleSmall),
-                        onTap: () => showCategoryEditor(context, category: c),
                       ),
-                  ],
-                );
-              },
-            );
-          },
+                      // Tutte le categorie in una card, con una riga sottile tra l'una e l'altra.
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: Card(
+                          child: Column(
+                            children: [
+                              for (final (i, c) in cats.indexed) ...[
+                                if (i > 0) const Divider(height: 1, indent: 72, endIndent: 16),
+                                ListTile(
+                                  leading: CategoryAvatar(c),
+                                  title: Text(categoryLabel(c, l)),
+                                  subtitle: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(l.expenseCount(counts[c.id] ?? 0)),
+                                      if (c.monthlyLimitCents != null) ...[
+                                        const SizedBox(height: 6),
+                                        BudgetBar(spent: totals[c.id] ?? 0, limit: c.monthlyLimitCents!, color: Color(c.color)),
+                                        const SizedBox(height: 2),
+                                        Text(l.monthlyLimitPerMonth(formatCents(context, c.monthlyLimitCents!))),
+                                      ],
+                                    ],
+                                  ),
+                                  trailing: Text(formatCents(context, totals[c.id] ?? 0), style: Theme.of(context).textTheme.titleSmall),
+                                  onTap: () => showCategoryEditor(context, category: c),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  );
+                },
+              );
+            },
+          ),
         ),
       ),
     );
@@ -85,17 +103,10 @@ class CategoriesScreen extends StatelessWidget {
 }
 
 Future<void> showCategoryEditor(BuildContext context, {Category? category}) {
-  return showModalBottomSheet<void>(
+  return showFloatingSheet<void>(
     context: context,
     isScrollControlled: true,
-    // Senza, il foglio aperto a tutta altezza finisce sotto la barra di
-    // stato e il trattino per trascinarlo è irraggiungibile.
-    useSafeArea: true,
-    showDragHandle: true,
-    builder: (_) => Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: _CategoryEditor(category: category, db: AppServices.of(context).db),
-    ),
+    builder: (_) => _CategoryEditor(category: category, db: AppServices.of(context).db),
   );
 }
 

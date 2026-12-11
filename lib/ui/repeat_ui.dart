@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../data/database.dart';
 import 'format.dart';
 import 'l10n.dart';
+import 'floating_sheet.dart';
 
 /// "Non si ripete", "Ogni mese", "Ogni 2 settimane".
 String repeatLabel(AppLocalizations l, Repeat? r) => r == null
@@ -44,10 +45,8 @@ Future<RepeatPick?> pickRepeat(
   required DateTime Function(Repeat) nextFor,
 }) async {
   final l = context.l10n;
-  final custom = await showModalBottomSheet<Object>(
+  final custom = await showFloatingSheet<Object>(
     context: context,
-    useSafeArea: true,
-    showDragHandle: true,
     builder: (ctx) {
       final scheme = Theme.of(ctx).colorScheme;
       Widget option(Repeat? r) {

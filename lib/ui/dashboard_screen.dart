@@ -10,6 +10,8 @@ import '../data/budget.dart';
 import '../data/database.dart';
 import '../island/island_ui.dart';
 import 'expenses_screen.dart';
+import 'floating_bar.dart';
+import 'floating_top_bar.dart';
 import 'format.dart';
 import 'l10n.dart';
 import 'settings_screen.dart';
@@ -23,8 +25,9 @@ class DashboardScreen extends StatelessWidget {
     final services = AppServices.of(context);
     final l = context.l10n;
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l.summaryTitle),
+      extendBodyBehindAppBar: true,
+      appBar: FloatingAppBar(
+        title: l.summaryTitle,
         actions: [
           const IslandButton(),
           const PaintingInfoButton(),
@@ -35,58 +38,60 @@ class DashboardScreen extends StatelessWidget {
           ),
         ],
       ),
-      body: ValueListenableBuilder<DateTime>(
-        valueListenable: services.month,
-        // Sei mesi fino a quello scelto: servono per le colonne sotto il totale
-        // e per il confronto col mese prima.
-        builder: (context, month, _) => StreamBuilder<List<ExpenseView>>(
-          stream: services.db.watchExpenses(DateTime(month.year, month.month - 5), nextMonth(month)),
-          builder: (context, snap) {
-            final all = snap.data ?? const <ExpenseView>[];
-            final prevMonth = DateTime(month.year, month.month - 1);
-            final current = all.where((e) => !e.expense.date.isBefore(month)).toList();
-            final previous =
-                all.where((e) => !e.expense.date.isBefore(prevMonth) && e.expense.date.isBefore(month)).toList();
-            final history = [
-              for (var i = 5; i >= 0; i--)
-                (
-                  DateTime(month.year, month.month - i),
-                  _sum(all.where((e) => monthOf(e.expense.date) == DateTime(month.year, month.month - i))),
-                ),
-            ];
-            return StreamBuilder<List<Category>>(
-              stream: services.db.watchCategories(),
-              builder: (context, catSnap) {
-                final hasLimits = (catSnap.data ?? const <Category>[]).any((c) => c.monthlyLimitCents != null);
-                return ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
-                  children: [
-                    const MonthSwitcher(),
-                    const SizedBox(height: 8),
-                    _TotalCard(month: month, current: current, previous: previous, history: history),
-                    const SizedBox(height: 16),
-                    if (current.isNotEmpty || hasLimits) ...[
-                      _Categories(
-                        categories: catSnap.data ?? const [],
-                        current: current,
-                        previous: previous,
-                        previousMonth: prevMonth,
-                      ),
+      body: EdgeFade(
+        child: ValueListenableBuilder<DateTime>(
+          valueListenable: services.month,
+          // Sei mesi fino a quello scelto: servono per le colonne sotto il totale
+          // e per il confronto col mese prima.
+          builder: (context, month, _) => StreamBuilder<List<ExpenseView>>(
+            stream: services.db.watchExpenses(DateTime(month.year, month.month - 5), nextMonth(month)),
+            builder: (context, snap) {
+              final all = snap.data ?? const <ExpenseView>[];
+              final prevMonth = DateTime(month.year, month.month - 1);
+              final current = all.where((e) => !e.expense.date.isBefore(month)).toList();
+              final previous =
+                  all.where((e) => !e.expense.date.isBefore(prevMonth) && e.expense.date.isBefore(month)).toList();
+              final history = [
+                for (var i = 5; i >= 0; i--)
+                  (
+                    DateTime(month.year, month.month - i),
+                    _sum(all.where((e) => monthOf(e.expense.date) == DateTime(month.year, month.month - i))),
+                  ),
+              ];
+              return StreamBuilder<List<Category>>(
+                stream: services.db.watchCategories(),
+                builder: (context, catSnap) {
+                  final hasLimits = (catSnap.data ?? const <Category>[]).any((c) => c.monthlyLimitCents != null);
+                  return ListView(
+                    padding: EdgeInsets.fromLTRB(16, topClearance(context), 16, bottomClearance(context)),
+                    children: [
+                      const MonthSwitcher(),
+                      const SizedBox(height: 8),
+                      _TotalCard(month: month, current: current, previous: previous, history: history),
                       const SizedBox(height: 16),
+                      if (current.isNotEmpty || hasLimits) ...[
+                        _Categories(
+                          categories: catSnap.data ?? const [],
+                          current: current,
+                          previous: previous,
+                          previousMonth: prevMonth,
+                        ),
+                        const SizedBox(height: 16),
+                      ],
+                      if (current.isEmpty && snap.hasData)
+                        EmptyState(
+                          icon: Icons.savings_outlined,
+                          title: l.noSpendingTitle,
+                          message: l.noSpendingMessage,
+                        )
+                      else if (current.isNotEmpty)
+                        _Recent(current),
                     ],
-                    if (current.isEmpty && snap.hasData)
-                      EmptyState(
-                        icon: Icons.savings_outlined,
-                        title: l.noSpendingTitle,
-                        message: l.noSpendingMessage,
-                      )
-                    else if (current.isNotEmpty)
-                      _Recent(current),
-                  ],
-                );
-              },
-            );
-          },
+                  );
+                },
+              );
+            },
+          ),
         ),
       ),
     );
@@ -126,20 +131,20 @@ class _TotalCard extends StatelessWidget {
           : l.percentVsMonth('${pct > 0 ? '+' : ''}$pct', monthPrep(prev), prev);
     }
 
+    // Una card come le altre: l'accento sta solo sulla colonna del mese.
     return Card(
-      color: scheme.primaryContainer,
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(l.spentThisMonth, style: text.labelLarge?.copyWith(color: scheme.onPrimaryContainer)),
+            Text(l.spentThisMonth, style: text.labelLarge?.copyWith(color: scheme.onSurfaceVariant)),
             const SizedBox(height: 4),
             Text(formatCents(context, total),
-                style: text.displaySmall?.copyWith(color: scheme.onPrimaryContainer, fontWeight: FontWeight.w600)),
+                style: text.displaySmall?.copyWith(color: scheme.onSurface, fontWeight: FontWeight.w600)),
             if (comparison != null) ...[
               const SizedBox(height: 2),
-              Text(comparison, style: text.bodyMedium?.copyWith(color: scheme.onPrimaryContainer)),
+              Text(comparison, style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
             ],
             if (byAccount.isNotEmpty) ...[
               const SizedBox(height: 16),
@@ -151,7 +156,7 @@ class _TotalCard extends StatelessWidget {
                     Chip(
                       avatar: Icon(accountIcon(account.kind), size: 18),
                       label: Text('${accountLabel(account, l)} ${formatCents(context, cents)}'),
-                      backgroundColor: scheme.surface.withValues(alpha: 0.6),
+                      backgroundColor: scheme.surfaceContainerHighest,
                       side: BorderSide.none,
                     ),
                 ],
@@ -168,7 +173,8 @@ class _TotalCard extends StatelessWidget {
   }
 }
 
-/// Colonne degli ultimi sei mesi: il mese scelto pieno, gli altri attenuati.
+/// Colonne degli ultimi sei mesi: il mese scelto nel colore di accento, gli
+/// altri grigi.
 /// Niente valori sulle colonne (il totale del mese è già scritto sopra):
 /// toccandone una si passa a quel mese.
 class _MonthsChart extends StatelessWidget {
@@ -180,7 +186,7 @@ class _MonthsChart extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
-    final ink = scheme.onPrimaryContainer;
+    final ink = scheme.onSurfaceVariant;
     final maxY = history.map((h) => h.$2).reduce(math.max).toDouble();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -238,7 +244,7 @@ class _MonthsChart extends StatelessWidget {
                       BarChartRodData(
                         toY: history[i].$2.toDouble(),
                         width: 20,
-                        color: ink.withValues(alpha: history[i].$1 == selected ? 1 : 0.3),
+                        color: history[i].$1 == selected ? scheme.primary : ink.withValues(alpha: 0.3),
                         borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
                       ),
                     ],
@@ -290,7 +296,7 @@ class _Categories extends StatelessWidget {
     final showLimitKey = rows.any((r) => r.$1.monthlyLimitCents != null);
     final showPrevKey = rows.any((r) => r.$3 > 0);
 
-    return Card.outlined(
+    return Card(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
         child: Column(
@@ -544,7 +550,7 @@ class _Recent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card.outlined(
+    return Card(
       clipBehavior: Clip.antiAlias,
       child: Column(
         children: [

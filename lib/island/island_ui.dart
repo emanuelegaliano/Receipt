@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../app_services.dart';
+import '../ui/floating_sheet.dart';
+import '../ui/floating_top_bar.dart';
 import '../ui/format.dart';
 import '../ui/l10n.dart';
 import 'catalog.dart';
@@ -217,7 +219,7 @@ class _IslandScreenState extends State<IslandScreen> with SingleTickerProviderSt
         final s = island.state;
         if (s == null) {
           return Scaffold(
-            appBar: AppBar(),
+            appBar: FloatingAppBar(title: l.islandTitle('${DateTime.now().year}')),
             body: const Center(child: CircularProgressIndicator()),
           );
         }
@@ -227,8 +229,8 @@ class _IslandScreenState extends State<IslandScreen> with SingleTickerProviderSt
         }
         _page = _page.clamp(0, s.years.length - 1);
         return Scaffold(
-          appBar: AppBar(
-            title: Text(l.islandTitle('${s.years[_page].year}')),
+          appBar: FloatingAppBar(
+            title: l.islandTitle('${s.years[_page].year}'),
             actions: [
               IconButton(
                 tooltip: l.islandHowTitle,
@@ -665,11 +667,9 @@ class _MonthTile extends StatelessWidget {
 
 void _showHowItWorks(BuildContext context) {
   final l = context.l10n;
-  showModalBottomSheet<void>(
+  showFloatingSheet<void>(
     context: context,
     isScrollControlled: true,
-    useSafeArea: true,
-    showDragHandle: true,
     builder: (ctx) => SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
       child: Column(
@@ -686,11 +686,9 @@ void _showHowItWorks(BuildContext context) {
 
 /// Il catalogo: restituisce la chiave della pianta scelta, null se si chiude.
 Future<String?> showPlantPicker(BuildContext context) {
-  return showModalBottomSheet<String>(
+  return showFloatingSheet<String>(
     context: context,
     isScrollControlled: true,
-    useSafeArea: true,
-    showDragHandle: true,
     builder: (ctx) => DraggableScrollableSheet(
       expand: false,
       initialChildSize: 0.85,
