@@ -93,6 +93,32 @@ void main() {
       expect(s.categoryId, idOf('Trasporti'));
     });
 
+    test('a parità di punti vince la parola più lunga', () {
+      expect(suggestCategory(merchant: 'PlayStation Store', rules: {}, categories: cats).categoryId, idOf('Svago'));
+      final t = suggestCategory(merchant: 'TicketOne', rules: {}, categories: cats);
+      expect((t.categoryId, t.matched), (idOf('Svago'), 'TICKETONE'));
+      // Stessa lunghezza: resta la prima in elenco.
+      expect(suggestCategory(merchant: "McDonald's Petronas", rules: {}, categories: cats).categoryId,
+          idOf('Ristoranti e bar'));
+    });
+
+    test('parole aggiunte nella 0.5', () {
+      for (final (merchant, category) in [
+        ('Officina Meccanica Rossi', 'Trasporti'),
+        ('Gommista Etna', 'Trasporti'),
+        ('Enilive Station', 'Trasporti'),
+        ('Studio Dentistico Bianchi', 'Salute'),
+        ('Plenitude', 'Casa e bollette'),
+        ('OVS', 'Shopping'),
+        ('Mercato Coperto', 'Spesa'),
+        ('Barbiere Toni', 'Altro'),
+        ('Poste Italiane', 'Altro'),
+      ]) {
+        expect(suggestCategory(merchant: merchant, rules: {}, categories: cats).categoryId, idOf(category),
+            reason: merchant);
+      }
+    });
+
     test('nessun indizio', () {
       expect(suggestCategory(merchant: 'XYZ', rules: {}, categories: cats).source, SuggestionSource.none);
     });

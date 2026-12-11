@@ -3,19 +3,6 @@
 By importance, from 1 to 10. The letter is the size, where it is known: S
 hours, M days, L a week or more.
 
-- **[7 · S] Category suggestion: missing keywords and a tie-break**
-  (`defaultCategories` in `lib/data/database.dart`, `suggestCategory` in
-  `lib/receipt/categorizer.dart`). New keywords: «officina», «gommista»,
-  «meccanico», «bollo», «aci», «assicurazione», «rc auto» (Trasporti);
-  «plenitude» (Casa e bollette); «ticketone» (Svago); «mercato» (Spesa); «ovs»
-  (Shopping); «enilive» (Trasporti); «barbiere», «parrucchiere»,
-  «lavanderia», «poste», «regalo» (Altro); «dentist» instead of «dentista»,
-  so that «dentistico» matches too. On equal points the category with the
-  longest matching keyword wins, not the first one: today "PlayStation Store"
-  goes to Shopping («store») and "Ticketone" to Salute («ticket»). New
-  keywords reach existing users only with a migration that adds them to the
-  default categories; the tie-break reaches everyone with the update. Already
-  agreed.
 - **[6 · L] A more modern UI, with glass in Apple's style**. Cards, the bottom
   bar and the sheets as frosted glass over the daily painting, which already
   sits behind the three main screens (`ArtBackground` in

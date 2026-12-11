@@ -157,7 +157,7 @@ class AppDatabase extends _$AppDatabase {
   final DateTime Function() clock;
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -177,11 +177,31 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(expenses, expenses.automatic);
           }
           if (from < 5) await m.createTable(merchantAliases);
+          if (from < 6) await _addKeywords05();
         },
         beforeOpen: (details) async {
           await customStatement('PRAGMA foreign_keys = ON');
         },
       );
+
+  /// Aggiunge [keywordsAdded05] alle categorie iniziali di chi aveva già
+  /// l'app, senza toccare le parole che ha già. La categoria si riconosce dal
+  /// nome iniziale, come in categoryLabel; se l'hai rinominata, dall'icona,
+  /// purché una sola categoria attiva la usi.
+  Future<void> _addKeywords05() async {
+    final active = await (select(categories)..where((c) => c.archived.equals(false))).get();
+    for (final MapEntry(key: name, value: words) in keywordsAdded05.entries) {
+      final icon = defaultCategories.firstWhere((d) => d.name == name).icon;
+      final byIcon = active.where((c) => c.icon == icon).toList();
+      final target = active.where((c) => c.name == name).firstOrNull ?? (byIcon.length == 1 ? byIcon.single : null);
+      if (target == null) continue;
+      final have = [for (final k in target.keywords.split(',')) if (k.trim().isNotEmpty) k.trim()];
+      final add = [for (final w in words) if (!have.contains(w)) w];
+      if (add.isEmpty) continue;
+      await (update(categories)..where((c) => c.id.equals(target.id)))
+          .write(CategoriesCompanion(keywords: Value([...have, ...add].join(','))));
+    }
+  }
 
   Future<void> _seed() async {
     await batch((b) {
@@ -662,7 +682,7 @@ const defaultCategories = [
       'supermercato,supermarket,market,alimentari,conad,coop,esselunga,lidl,eurospin,carrefour,despar,'
       'interspar,penny,aldi,md,todis,famila,pam,simply,tigre,crai,sigma,decò,iper,ipercoop,bennet,'
       'grocery,mart,minimarket,hypermarket,tesco,aeon,giant,mydin,lotus,99 speedmart,fresh,frutta,verdura,'
-      'macelleria,panificio,forno,salumeria,pescheria'),
+      'macelleria,panificio,forno,salumeria,pescheria,mercato'),
   DefaultCategory('Ristoranti e bar', 'restaurant', 0xFFE65100,
       'ristorante,trattoria,osteria,pizzeria,bar,caffè,caffe,cafe,café,pasticceria,gelateria,pub,birreria,'
       'paninoteca,rosticceria,kebab,sushi,mcdonald,burger king,kfc,starbucks,autogrill,restaurant,'
@@ -670,19 +690,34 @@ const defaultCategories = [
   DefaultCategory('Trasporti', 'car', 0xFF1565C0,
       'carburante,benzina,gasolio,diesel,eni,agip,q8,esso,tamoil,shell,totalerg,erg,'
       'autostrada,autostrade,pedaggio,telepass,parcheggio,parking,trenitalia,italo,atac,gtt,'
-      'taxi,uber,bus,metro,biglietto,fuel,petrol,petronas,caltex,toll,grab'),
+      'taxi,uber,bus,metro,biglietto,fuel,petrol,petronas,caltex,toll,grab,officina,gommista,meccanico,bollo,'
+      'aci,assicurazione,rc auto,enilive'),
   DefaultCategory('Casa e bollette', 'home', 0xFF6A1B9A,
       'enel,hera,a2a,iren,acea,edison,gas,luce,acqua,bolletta,affitto,condominio,tim,vodafone,'
-      'windtre,iliad,fastweb,internet,ikea,leroy merlin,brico,ferramenta,hardware,electric,utility'),
+      'windtre,iliad,fastweb,internet,ikea,leroy merlin,brico,ferramenta,hardware,electric,utility,plenitude'),
   DefaultCategory('Salute', 'health', 0xFFC62828,
-      'farmacia,parafarmacia,pharmacy,ospedale,medico,dentista,ottica,ottico,analisi,ticket,'
+      'farmacia,parafarmacia,pharmacy,ospedale,medico,dentist,ottica,ottico,analisi,ticket,'
       'clinica,poliambulatorio,guardian,watsons,clinic'),
   DefaultCategory('Shopping', 'bag', 0xFFAD1457,
       'abbigliamento,scarpe,calzature,zara,h&m,decathlon,mediaworld,unieuro,euronics,amazon,'
       'libreria,feltrinelli,mondadori,profumeria,sephora,douglas,stationery,book,fashion,shoes,'
-      'electronics,mall,store,boutique'),
+      'electronics,mall,store,boutique,ovs'),
   DefaultCategory('Svago', 'movie', 0xFF00838F,
       'cinema,teatro,museo,concerto,palestra,gym,piscina,netflix,spotify,steam,playstation,'
-      'giochi,lotto,tabacchi,viaggio,hotel,albergo,b&b,airbnb,booking'),
-  DefaultCategory('Altro', 'other', 0xFF546E7A, ''),
+      'giochi,lotto,tabacchi,viaggio,hotel,albergo,b&b,airbnb,booking,ticketone'),
+  DefaultCategory('Altro', 'other', 0xFF546E7A, 'barbiere,parrucchiere,lavanderia,poste,regalo'),
 ];
+
+/// Le parole chiave aggiunte alle categorie iniziali nella 0.5. Chi installa
+/// l'app le trova già in [defaultCategories]; chi l'aveva le riceve passando
+/// allo schema 6 ([AppDatabase._addKeywords05]).
+const keywordsAdded05 = {
+  'Spesa': ['mercato'],
+  'Trasporti': ['officina', 'gommista', 'meccanico', 'bollo', 'aci', 'assicurazione', 'rc auto', 'enilive'],
+  'Casa e bollette': ['plenitude'],
+  // «dentist» trova anche «dentistico»; «dentista» resta, non fa danni.
+  'Salute': ['dentist'],
+  'Shopping': ['ovs'],
+  'Svago': ['ticketone'],
+  'Altro': ['barbiere', 'parrucchiere', 'lavanderia', 'poste', 'regalo'],
+};

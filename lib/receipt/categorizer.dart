@@ -157,26 +157,32 @@ CategorySuggestion suggestCategory({
     if (best != null && bestScore >= 0.8) return CategorySuggestion(rules[best], SuggestionSource.learned, best);
   }
 
-  // 2. Parole chiave: nel nome valgono 3, nel resto dello scontrino 1.
+  // 2. Parole chiave: nel nome valgono 3, nel resto dello scontrino 1. A
+  // parità di punti vince la categoria con la parola trovata più lunga, la
+  // più precisa: "PlayStation Store" è Svago («playstation»), non Shopping
+  // («store»); "Ticketone" è Svago («ticketone»), non Salute («ticket»).
   final name = normalizeText(merchant);
   final body = normalizeText(ocrText);
   int? bestId;
   String? bestKw;
-  var bestPoints = 0;
+  var bestPoints = 0, bestLength = 0;
   for (final c in categories) {
-    var points = 0;
+    var points = 0, longest = 0;
     String? kwHit;
     for (final kw in c.keywords) {
       if (_containsWord(name, kw)) {
         points += 3;
-        kwHit ??= kw;
       } else if (_containsWord(body, kw)) {
         points += 1;
-        kwHit ??= kw;
+      } else {
+        continue;
       }
+      kwHit ??= kw;
+      if (kw.length > longest) longest = kw.length;
     }
-    if (points > bestPoints) {
+    if (points > bestPoints || (points > 0 && points == bestPoints && longest > bestLength)) {
       bestPoints = points;
+      bestLength = longest;
       bestId = c.id;
       bestKw = kwHit;
     }
