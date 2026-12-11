@@ -223,6 +223,7 @@ Future<void> restore(AppDatabase db, BackupPreview backup, {required String rece
     final settings = await source.select(source.settings).get();
     final plantings = await source.select(source.plantings).get();
     final snapshots = await source.select(source.limitSnapshots).get();
+    final recurrences = await source.select(source.recurrences).get();
 
     // Prima le foto: se qualcosa va storto qui, il database è ancora intatto.
     await Directory(receiptsDir).create(recursive: true);
@@ -251,6 +252,7 @@ Future<void> restore(AppDatabase db, BackupPreview backup, {required String rece
 
     await db.transaction(() async {
       await db.delete(db.expenses).go();
+      await db.delete(db.recurrences).go();
       await db.delete(db.merchantRules).go();
       await db.delete(db.categories).go();
       await db.delete(db.accounts).go();
@@ -260,6 +262,7 @@ Future<void> restore(AppDatabase db, BackupPreview backup, {required String rece
       await db.batch((b) {
         b.insertAll(db.accounts, accounts);
         b.insertAll(db.categories, categories);
+        b.insertAll(db.recurrences, recurrences);
         b.insertAll(db.expenses, [for (final e in expenses) e.copyWith(receiptPath: Value(relocate(e.receiptPath)))]);
         b.insertAll(db.merchantRules, rules);
         b.insertAll(db.settings, settings);

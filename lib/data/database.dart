@@ -9,6 +9,9 @@ import 'package:sqlite3/common.dart' show CommonDatabase;
 
 import '../island/rules.dart';
 import '../security/vault.dart';
+import 'repeat.dart';
+
+export 'repeat.dart';
 
 part 'database.g.dart';
 
@@ -49,6 +52,25 @@ class Expenses extends Table {
   TextColumn get receiptPath => text().nullable()();
   TextColumn get ocrText => text().nullable()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  /// La ripetizione di cui fa parte (spesa ricorrente), se c'è.
+  IntColumn get recurrenceId => integer().nullable().references(Recurrences, #id)();
+  /// Aggiunta dall'app, copia di una spesa ricorrente: conta per i limiti,
+  /// non come registrazione per l'isola.
+  BoolColumn get automatic => boolean().withDefault(const Constant(false))();
+}
+
+/// Una spesa ricorrente: ogni quanto si ripete e quando arriva la prossima
+/// copia. Le spese della ripetizione la indicano con recurrenceId; ogni
+/// copia prende i dati dall'ultima di loro.
+class Recurrences extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get unit => intEnum<RepeatUnit>()();
+  IntColumn get every => integer().withDefault(const Constant(1))();
+  /// Il giorno da cui si contano le copie: un mensile del 31 resta del 31
+  /// nei mesi che lo hanno.
+  DateTimeColumn get anchor => dateTime()();
+  /// Quando aggiungere la prossima copia; null se non si ripete più.
+  DateTimeColumn get nextDate => dateTime().nullable()();
 }
 
 /// Esercente normalizzato -> categoria, imparato da ciò che salvi.
@@ -105,7 +127,7 @@ class ExpenseView {
   const ExpenseView(this.expense, this.category, this.account);
 }
 
-@DriftDatabase(tables: [Accounts, Categories, Expenses, MerchantRules, Settings, Plantings, LimitSnapshots])
+@DriftDatabase(tables: [Accounts, Categories, Expenses, MerchantRules, Settings, Plantings, LimitSnapshots, Recurrences])
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor, {this.clock = DateTime.now});
 
@@ -113,7 +135,7 @@ class AppDatabase extends _$AppDatabase {
   final DateTime Function() clock;
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -126,6 +148,11 @@ class AppDatabase extends _$AppDatabase {
           if (from < 3) {
             await m.createTable(plantings);
             await m.createTable(limitSnapshots);
+          }
+          if (from < 4) {
+            await m.createTable(recurrences);
+            await m.addColumn(expenses, expenses.recurrenceId);
+            await m.addColumn(expenses, expenses.automatic);
           }
         },
         beforeOpen: (details) async {
@@ -241,6 +268,19 @@ class AppDatabase extends _$AppDatabase {
 
   Future<Expense?> expenseById(int id) => (select(expenses)..where((e) => e.id.equals(id))).getSingleOrNull();
 
+  /// Le spese [ids] con categoria e conto, in ordine di data.
+  Future<List<ExpenseView>> expenseViews(List<int> ids) async {
+    final q = select(expenses).join([
+      innerJoin(categories, categories.id.equalsExp(expenses.categoryId)),
+      innerJoin(accounts, accounts.id.equalsExp(expenses.accountId)),
+    ])
+      ..where(expenses.id.isIn(ids))
+      ..orderBy([OrderingTerm(expression: expenses.date), OrderingTerm(expression: expenses.id)]);
+    return [
+      for (final r in await q.get()) ExpenseView(r.readTable(expenses), r.readTable(categories), r.readTable(accounts)),
+    ];
+  }
+
   Future<int> saveExpense(ExpensesCompanion e) async {
     return transaction(() async {
       final int id;
@@ -353,27 +393,139 @@ class AppDatabase extends _$AppDatabase {
           },
       };
 
-  /// Le spese da [from] in poi, ridotte a data, categoria e importo, in ordine di data.
+  /// Le spese da [from] in poi, ridotte a data, categoria, importo e se le
+  /// ha aggiunte l'app, in ordine di data.
   Future<List<ExpenseFact>> expenseFactsSince(DateTime from) async {
     final q = selectOnly(expenses)
-      ..addColumns([expenses.date, expenses.categoryId, expenses.amountCents])
+      ..addColumns([expenses.date, expenses.categoryId, expenses.amountCents, expenses.automatic])
       ..where(expenses.date.isBiggerOrEqualValue(from))
       ..orderBy([OrderingTerm(expression: expenses.date)]);
     return q
-        .map((r) => ExpenseFact(r.read(expenses.date)!, r.read(expenses.categoryId)!, r.read(expenses.amountCents)!))
+        .map((r) => ExpenseFact(
+              r.read(expenses.date)!,
+              r.read(expenses.categoryId)!,
+              r.read(expenses.amountCents)!,
+              automatic: r.read(expenses.automatic)!,
+            ))
         .get();
   }
 
-  /// La data della prima spesa registrata, null se non ce ne sono.
+  /// La data della prima spesa registrata (non aggiunta dall'app), null se
+  /// non ce ne sono.
   Future<DateTime?> firstExpenseDate() async {
     final first = expenses.date.min();
-    return (selectOnly(expenses)..addColumns([first])).map((r) => r.read(first)).getSingle();
+    return (selectOnly(expenses)
+          ..addColumns([first])
+          ..where(expenses.automatic.equals(false)))
+        .map((r) => r.read(first))
+        .getSingle();
   }
 
   Future<List<Planting>> allPlantings() =>
       (select(plantings)..orderBy([(p) => OrderingTerm(expression: p.month)])).get();
 
   Future<void> addPlanting(PlantingsCompanion p) => into(plantings).insert(p);
+
+  // --- Spese ricorrenti ---------------------------------------------------
+
+  Future<Recurrence?> recurrenceById(int id) =>
+      (select(recurrences)..where((r) => r.id.equals(id))).getSingleOrNull();
+
+  /// L'ultima spesa della ripetizione [id]: quella che la prossima copia ripete.
+  Future<Expense?> latestOfRecurrence(int id) => (select(expenses)
+        ..where((e) => e.recurrenceId.equals(id))
+        ..orderBy([(e) => OrderingTerm.desc(e.date), (e) => OrderingTerm.desc(e.id)])
+        ..limit(1))
+      .getSingleOrNull();
+
+  Future<int> recurrenceExpenseCount(int id) async {
+    final n = expenses.id.count();
+    final q = selectOnly(expenses)
+      ..addColumns([n])
+      ..where(expenses.recurrenceId.equals(id));
+    return await q.map((r) => r.read(n)).getSingle() ?? 0;
+  }
+
+  /// Mette, cambia o toglie (con null) la ripetizione della spesa
+  /// [expenseId]. Mai copie nel passato: la prossima arriva dopo oggi. Se
+  /// la ripetizione resta com'era non cambia nulla, nemmeno la prossima data.
+  Future<void> setRepeat(int expenseId, Repeat? repeat) => transaction(() async {
+        final e = await expenseById(expenseId);
+        if (e == null) return;
+        final rec = e.recurrenceId == null ? null : await recurrenceById(e.recurrenceId!);
+        if (repeat == null) {
+          if (rec != null) await stopRecurrence(rec.id);
+          return;
+        }
+        if (rec != null && rec.nextDate != null && Repeat(rec.unit, rec.every) == repeat) return;
+        // Si conta dall'ultima spesa della ripetizione (o da questa, se è nuova).
+        final anchor = (rec == null ? null : await latestOfRecurrence(rec.id))?.date ?? e.date;
+        final next = repeat.firstAfter(anchor, clock());
+        if (rec == null) {
+          final id = await into(recurrences).insert(RecurrencesCompanion.insert(
+            unit: repeat.unit,
+            every: Value(repeat.every),
+            anchor: anchor,
+            nextDate: Value(next),
+          ));
+          await (update(expenses)..where((t) => t.id.equals(e.id))).write(ExpensesCompanion(recurrenceId: Value(id)));
+        } else {
+          await (update(recurrences)..where((t) => t.id.equals(rec.id))).write(RecurrencesCompanion(
+            unit: Value(repeat.unit),
+            every: Value(repeat.every),
+            anchor: Value(anchor),
+            nextDate: Value(next),
+          ));
+        }
+      });
+
+  /// Non aggiunge più copie della ripetizione [id]; le spese già fatte
+  /// restano. Restituisce la prossima data che aveva, per "Annulla".
+  Future<DateTime?> stopRecurrence(int id) async {
+    final rec = await recurrenceById(id);
+    await (update(recurrences)..where((t) => t.id.equals(id)))
+        .write(const RecurrencesCompanion(nextDate: Value(null)));
+    return rec?.nextDate;
+  }
+
+  /// Riprende la ripetizione [id] fermata da [stopRecurrence].
+  Future<void> resumeRecurrence(int id, DateTime next) =>
+      (update(recurrences)..where((t) => t.id.equals(id))).write(RecurrencesCompanion(nextDate: Value(next)));
+
+  /// Aggiunge le copie delle spese ricorrenti arrivate al loro giorno, fino
+  /// a oggi compreso ([clock]), anche più d'una per ripetizione se l'app è
+  /// rimasta chiusa. Ogni copia ripete l'ultima spesa della ripetizione,
+  /// senza foto. Una ripetizione senza più spese si ferma. Restituisce gli
+  /// id delle copie.
+  Future<List<int>> addDueRecurring() => transaction(() async {
+        final now = clock();
+        final tomorrow = DateTime(now.year, now.month, now.day + 1);
+        final due = await (select(recurrences)
+              ..where((r) => r.nextDate.isNotNull() & r.nextDate.isSmallerThanValue(tomorrow)))
+            .get();
+        final added = <int>[];
+        for (final r in due) {
+          final repeat = Repeat(r.unit, r.every);
+          final template = await latestOfRecurrence(r.id);
+          var next = r.nextDate!;
+          while (template != null && next.isBefore(tomorrow)) {
+            added.add(await into(expenses).insert(ExpensesCompanion.insert(
+              amountCents: template.amountCents,
+              date: next,
+              merchant: Value(template.merchant),
+              categoryId: template.categoryId,
+              accountId: template.accountId,
+              note: Value(template.note),
+              recurrenceId: Value(r.id),
+              automatic: const Value(true),
+            )));
+            next = repeat.firstAfter(r.anchor, next);
+          }
+          await (update(recurrences)..where((t) => t.id.equals(r.id)))
+              .write(RecurrencesCompanion(nextDate: Value(template == null ? null : next)));
+        }
+        return added;
+      });
 
   // --- Impostazioni --------------------------------------------------------
 

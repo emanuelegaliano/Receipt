@@ -59,6 +59,9 @@ The date of the expense counts, not when it was entered: recording all the week'
 month without any record is never recorded well. With no history (the first month) only the 10-day gap remains. The 10-day ceiling also stops someone who records
 only now and then: it is rare to go 10 days without a single expense.
 
+The copies of a recurring expense that the app adds by itself (Netflix every month) are not records: they count for the
+limits like any expense, but not for the rhythm, the gaps or the first record. The first one, saved by you, counts.
+
 ### The gift
 
 When the island first appears (with the update, or on a new install) the previous month gets a plant as a gift, to

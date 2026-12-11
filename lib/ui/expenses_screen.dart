@@ -5,6 +5,7 @@ import '../art/art_ui.dart';
 import '../data/database.dart';
 import 'format.dart';
 import 'l10n.dart';
+import 'repeat_ui.dart';
 import 'widgets.dart';
 
 /// Apre i movimenti del mese scelto: tutti ("Vedi tutti" nel Riepilogo) o
@@ -41,10 +42,22 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
         categoryLabel(e.category, context.l10n).toLowerCase().contains(q);
   }
 
+  /// Come eliminare le spese trascinate via, scelto in [_confirmDelete].
+  final _deleting = <int, RepeatDelete>{};
+
+  /// Una spesa che si ripete chiede se fermare anche le prossime; le altre
+  /// vanno via subito (c'è "Annulla").
+  Future<bool> _confirmDelete(ExpenseView item) async {
+    final how = await askDeleteExpense(context, AppServices.of(context).db, item.expense, askPlain: false);
+    if (how == null) return false;
+    _deleting[item.expense.id] = how;
+    return true;
+  }
+
   Future<void> _deleteWithUndo(ExpenseView item) async {
     final db = AppServices.of(context).db;
     final e = item.expense;
-    await db.deleteExpense(e.id);
+    final stopped = await deleteExpense(db, e, _deleting.remove(e.id) ?? RepeatDelete.onlyThis);
     if (!mounted) return;
     ScaffoldMessenger.of(context)
       ..clearSnackBars()
@@ -52,7 +65,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
         content: Text(context.l10n.expenseDeleted(formatCents(context, e.amountCents))),
         action: SnackBarAction(
           label: context.l10n.undo,
-          onPressed: () => db.restoreExpense(e),
+          onPressed: () => undoDeleteExpense(db, e, stopped),
         ),
       ));
   }
@@ -187,6 +200,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                             padding: const EdgeInsets.only(right: 24),
                             child: Icon(Icons.delete_outline, color: scheme.onErrorContainer),
                           ),
+                          confirmDismiss: (_) => _confirmDelete(e),
                           onDismissed: (_) => _deleteWithUndo(e),
                           child: ExpenseTile(e),
                         ),

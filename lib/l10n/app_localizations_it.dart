@@ -1291,4 +1291,154 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get centerpieceObelisk => 'un obelisco';
+
+  @override
+  String get repeat => 'Ripeti';
+
+  @override
+  String get repeatNever => 'Non si ripete';
+
+  @override
+  String get repeatCustom => 'Personalizzato…';
+
+  @override
+  String get repeatCustomTag => 'Personalizzato';
+
+  @override
+  String get repeatEveryTitle => 'Ripeti ogni';
+
+  @override
+  String get repeatDone => 'Fatto';
+
+  @override
+  String repeatEveryDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ogni $count giorni',
+      one: 'Ogni giorno',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String repeatEveryWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ogni $count settimane',
+      one: 'Ogni settimana',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String repeatEveryMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ogni $count mesi',
+      one: 'Ogni mese',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String repeatEveryYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ogni $count anni',
+      one: 'Ogni anno',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unitDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'giorni',
+      one: 'giorno',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unitWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'settimane',
+      one: 'settimana',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unitMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'mesi',
+      one: 'mese',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unitYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'anni',
+      one: 'anno',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String repeatNext(String date) {
+    return 'Prossima: $date';
+  }
+
+  @override
+  String get repeatStops => 'Non ne arriveranno altre';
+
+  @override
+  String get recurring => 'Ricorrente';
+
+  @override
+  String recurringAddedOne(String name, String amount) {
+    return 'Aggiunta in automatico: $name, $amount';
+  }
+
+  @override
+  String recurringAddedMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Aggiunte in automatico $count spese',
+      one: 'Aggiunta in automatico 1 spesa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String deleteRecurringMessage(String name, String repeat) {
+    return '$name si ripete $repeat.';
+  }
+
+  @override
+  String get deleteOnlyThis => 'Solo questa';
+
+  @override
+  String get deleteAlsoNext => 'Anche le prossime';
+
+  @override
+  String get repeatLess => 'Uno in meno';
+
+  @override
+  String get repeatMore => 'Uno in più';
 }

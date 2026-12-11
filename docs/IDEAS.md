@@ -23,8 +23,6 @@ hours, M days, L a week or more.
   keywords reach existing users only with a migration that adds them to the
   default categories; the tie-break reaches everyone with the update. Already
   agreed.
-- **[7 · M] Recurring payments**: expenses that repeat (rent, subscriptions,
-  bills), added automatically every month or week.
 - **[6 · L] A more modern UI, with glass in Apple's style**. Cards, the bottom
   bar and the sheets as frosted glass over the daily painting, which already
   sits behind the three main screens (`ArtBackground` in

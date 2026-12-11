@@ -853,5 +853,119 @@
   "centerpieceFountain": "una fontana",
   "centerpieceTemple": "un tempietto",
   "centerpieceStatue": "una statua",
-  "centerpieceObelisk": "un obelisco"
+  "centerpieceObelisk": "un obelisco",
+  "repeat": "Ripeti",
+  "repeatNever": "Non si ripete",
+  "repeatCustom": "Personalizzato…",
+  "repeatCustomTag": "Personalizzato",
+  "repeatEveryTitle": "Ripeti ogni",
+  "repeatDone": "Fatto",
+  "repeatEveryDays": "{count, plural, =1{Ogni giorno} other{Ogni {count} giorni}}",
+  "@repeatEveryDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "repeatEveryWeeks": "{count, plural, =1{Ogni settimana} other{Ogni {count} settimane}}",
+  "@repeatEveryWeeks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "repeatEveryMonths": "{count, plural, =1{Ogni mese} other{Ogni {count} mesi}}",
+  "@repeatEveryMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "repeatEveryYears": "{count, plural, =1{Ogni anno} other{Ogni {count} anni}}",
+  "@repeatEveryYears": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "unitDays": "{count, plural, =1{giorno} other{giorni}}",
+  "@unitDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "unitWeeks": "{count, plural, =1{settimana} other{settimane}}",
+  "@unitWeeks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "unitMonths": "{count, plural, =1{mese} other{mesi}}",
+  "@unitMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "unitYears": "{count, plural, =1{anno} other{anni}}",
+  "@unitYears": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "repeatNext": "Prossima: {date}",
+  "@repeatNext": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "repeatStops": "Non ne arriveranno altre",
+  "recurring": "Ricorrente",
+  "recurringAddedOne": "Aggiunta in automatico: {name}, {amount}",
+  "@recurringAddedOne": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "recurringAddedMany": "{count, plural, =1{Aggiunta in automatico 1 spesa} other{Aggiunte in automatico {count} spese}}",
+  "@recurringAddedMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteRecurringMessage": "{name} si ripete {repeat}.",
+  "@deleteRecurringMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "repeat": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteOnlyThis": "Solo questa",
+  "deleteAlsoNext": "Anche le prossime",
+  "repeatLess": "Uno in meno",
+  "repeatMore": "Uno in più"
 }

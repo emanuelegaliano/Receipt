@@ -2185,6 +2185,150 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'un obelisco'**
   String get centerpieceObelisk;
+
+  /// No description provided for @repeat.
+  ///
+  /// In it, this message translates to:
+  /// **'Ripeti'**
+  String get repeat;
+
+  /// No description provided for @repeatNever.
+  ///
+  /// In it, this message translates to:
+  /// **'Non si ripete'**
+  String get repeatNever;
+
+  /// No description provided for @repeatCustom.
+  ///
+  /// In it, this message translates to:
+  /// **'Personalizzato…'**
+  String get repeatCustom;
+
+  /// No description provided for @repeatCustomTag.
+  ///
+  /// In it, this message translates to:
+  /// **'Personalizzato'**
+  String get repeatCustomTag;
+
+  /// No description provided for @repeatEveryTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Ripeti ogni'**
+  String get repeatEveryTitle;
+
+  /// No description provided for @repeatDone.
+  ///
+  /// In it, this message translates to:
+  /// **'Fatto'**
+  String get repeatDone;
+
+  /// No description provided for @repeatEveryDays.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{Ogni giorno} other{Ogni {count} giorni}}'**
+  String repeatEveryDays(int count);
+
+  /// No description provided for @repeatEveryWeeks.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{Ogni settimana} other{Ogni {count} settimane}}'**
+  String repeatEveryWeeks(int count);
+
+  /// No description provided for @repeatEveryMonths.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{Ogni mese} other{Ogni {count} mesi}}'**
+  String repeatEveryMonths(int count);
+
+  /// No description provided for @repeatEveryYears.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{Ogni anno} other{Ogni {count} anni}}'**
+  String repeatEveryYears(int count);
+
+  /// No description provided for @unitDays.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{giorno} other{giorni}}'**
+  String unitDays(int count);
+
+  /// No description provided for @unitWeeks.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{settimana} other{settimane}}'**
+  String unitWeeks(int count);
+
+  /// No description provided for @unitMonths.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{mese} other{mesi}}'**
+  String unitMonths(int count);
+
+  /// No description provided for @unitYears.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{anno} other{anni}}'**
+  String unitYears(int count);
+
+  /// No description provided for @repeatNext.
+  ///
+  /// In it, this message translates to:
+  /// **'Prossima: {date}'**
+  String repeatNext(String date);
+
+  /// No description provided for @repeatStops.
+  ///
+  /// In it, this message translates to:
+  /// **'Non ne arriveranno altre'**
+  String get repeatStops;
+
+  /// No description provided for @recurring.
+  ///
+  /// In it, this message translates to:
+  /// **'Ricorrente'**
+  String get recurring;
+
+  /// No description provided for @recurringAddedOne.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiunta in automatico: {name}, {amount}'**
+  String recurringAddedOne(String name, String amount);
+
+  /// No description provided for @recurringAddedMany.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{Aggiunta in automatico 1 spesa} other{Aggiunte in automatico {count} spese}}'**
+  String recurringAddedMany(int count);
+
+  /// No description provided for @deleteRecurringMessage.
+  ///
+  /// In it, this message translates to:
+  /// **'{name} si ripete {repeat}.'**
+  String deleteRecurringMessage(String name, String repeat);
+
+  /// No description provided for @deleteOnlyThis.
+  ///
+  /// In it, this message translates to:
+  /// **'Solo questa'**
+  String get deleteOnlyThis;
+
+  /// No description provided for @deleteAlsoNext.
+  ///
+  /// In it, this message translates to:
+  /// **'Anche le prossime'**
+  String get deleteAlsoNext;
+
+  /// No description provided for @repeatLess.
+  ///
+  /// In it, this message translates to:
+  /// **'Uno in meno'**
+  String get repeatLess;
+
+  /// No description provided for @repeatMore.
+  ///
+  /// In it, this message translates to:
+  /// **'Uno in più'**
+  String get repeatMore;
 }
 
 class _AppLocalizationsDelegate

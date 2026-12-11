@@ -159,7 +159,11 @@ class ExpenseFact {
   final DateTime date;
   final int categoryId;
   final int cents;
-  const ExpenseFact(this.date, this.categoryId, this.cents);
+
+  /// Aggiunta dall'app (copia di una spesa ricorrente): conta per i limiti,
+  /// ma non come registrazione.
+  final bool automatic;
+  const ExpenseFact(this.date, this.categoryId, this.cents, {this.automatic = false});
 }
 
 /// Il risultato di un mese: limiti, speso nelle categorie con limite,
@@ -196,7 +200,13 @@ MonthResult evaluateMonth({
     month: month,
     limit: limits.values.fold(0, (a, b) => a + b),
     spent: spent,
-    recording: checkRecording(month: month, dates: expenses.map((e) => e.date), firstRecord: firstRecord, until: until),
+    recording: checkRecording(
+      month: month,
+      // Le copie delle spese ricorrenti le mette l'app: non sono registrazioni.
+      dates: [for (final e in expenses) if (!e.automatic) e.date],
+      firstRecord: firstRecord,
+      until: until,
+    ),
   );
 }
 

@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 
+import '../app_services.dart';
 import '../art/art_ui.dart';
+import '../data/recurring.dart';
+import '../security/app_lock.dart';
 import '../update/update_ui.dart';
 import 'categories_screen.dart';
 import 'dashboard_screen.dart';
 import 'expense_form_screen.dart';
+import 'format.dart';
 import 'l10n.dart';
 import 'scan_flow.dart';
 
@@ -30,6 +34,48 @@ class _HomeShellState extends State<HomeShell> {
       checkForUpdatesOnStart(context);
       askDailyArtOnStart(context);
     });
+  }
+
+  RecurringService? _recurring;
+  AppLock? _lock;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_lock != null) return;
+    final services = AppServices.of(context);
+    _lock = services.lock..addListener(_scheduleAdded);
+    _recurring = services.recurring?..added.addListener(_scheduleAdded);
+    _scheduleAdded();
+  }
+
+  @override
+  void dispose() {
+    _lock?.removeListener(_scheduleAdded);
+    _recurring?.added.removeListener(_scheduleAdded);
+    super.dispose();
+  }
+
+  /// Le spese ricorrenti aggiunte dall'app si dicono appena l'app è sbloccata.
+  void _scheduleAdded() {
+    WidgetsBinding.instance.addPostFrameCallback((_) => _showAdded());
+    WidgetsBinding.instance.scheduleFrame();
+  }
+
+  void _showAdded() {
+    final added = _recurring?.added;
+    if (!mounted || added == null || added.value.isEmpty || _lock?.state != AppLockState.unlocked) return;
+    final items = added.value;
+    added.value = const [];
+    final l = context.l10n;
+    final first = items.first;
+    final name = first.expense.merchant.isEmpty ? categoryLabel(first.category, l) : first.expense.merchant;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(items.length == 1
+          ? l.recurringAddedOne(name, formatCents(context, first.expense.amountCents))
+          : l.recurringAddedMany(items.length)),
+      duration: const Duration(seconds: 6),
+    ));
   }
 
   void _openAddSheet() {
