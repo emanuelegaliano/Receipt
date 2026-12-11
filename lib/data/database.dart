@@ -84,6 +84,17 @@ class MerchantRules extends Table {
   Set<Column> get primaryKey => {merchantKey};
 }
 
+/// Esercente letto sullo scontrino -> nome che hai scelto al suo posto, es.
+/// "CDS" -> "Famila": imparato quando correggi il nome proposto.
+class MerchantAliases extends Table {
+  TextColumn get fromKey => text()();
+  TextColumn get name => text()();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  Set<Column> get primaryKey => {fromKey};
+}
+
 /// Una pianta sull'isola (vedi docs/ISLAND.md): al massimo una per mese, nel
 /// posto [slot] dell'isola del suo anno.
 class Plantings extends Table {
@@ -127,7 +138,17 @@ class ExpenseView {
   const ExpenseView(this.expense, this.category, this.account);
 }
 
-@DriftDatabase(tables: [Accounts, Categories, Expenses, MerchantRules, Settings, Plantings, LimitSnapshots, Recurrences])
+@DriftDatabase(tables: [
+  Accounts,
+  Categories,
+  Expenses,
+  MerchantRules,
+  MerchantAliases,
+  Settings,
+  Plantings,
+  LimitSnapshots,
+  Recurrences,
+])
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor, {this.clock = DateTime.now});
 
@@ -135,7 +156,7 @@ class AppDatabase extends _$AppDatabase {
   final DateTime Function() clock;
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -154,6 +175,7 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(expenses, expenses.recurrenceId);
             await m.addColumn(expenses, expenses.automatic);
           }
+          if (from < 5) await m.createTable(merchantAliases);
         },
         beforeOpen: (details) async {
           await customStatement('PRAGMA foreign_keys = ON');
@@ -318,12 +340,15 @@ class AppDatabase extends _$AppDatabase {
   /// Reinserisce una spesa appena eliminata (per "Annulla").
   Future<void> restoreExpense(Expense e) => into(expenses).insert(e);
 
-  /// Ultimi esercenti usati, per il completamento automatico.
+  /// Gli esercenti usati, dal più recente: per il completamento automatico
+  /// e per riproporre il nome che hai usato l'ultima volta.
   Future<List<String>> recentMerchants({int limit = 200}) async {
-    final q = selectOnly(expenses, distinct: true)
-      ..addColumns([expenses.merchant])
+    final last = expenses.date.max();
+    final q = selectOnly(expenses)
+      ..addColumns([expenses.merchant, last])
       ..where(expenses.merchant.equals('').not())
-      ..orderBy([OrderingTerm.desc(expenses.date)])
+      ..groupBy([expenses.merchant])
+      ..orderBy([OrderingTerm.desc(last)])
       ..limit(limit);
     return q.map((r) => r.read(expenses.merchant)!).get();
   }
@@ -349,6 +374,23 @@ class AppDatabase extends _$AppDatabase {
       ));
     }
   }
+
+  /// Chiave dell'esercente letto -> nome che hai scelto al suo posto.
+  Future<Map<String, String>> loadMerchantAliases() async {
+    final rows = await select(merchantAliases).get();
+    return {for (final r in rows) r.fromKey: r.name};
+  }
+
+  /// La prossima volta che uno scontrino dice [fromKey], proponi [name].
+  Future<void> learnMerchantAlias(String fromKey, String name) async {
+    if (fromKey.isEmpty || name.trim().isEmpty) return;
+    await into(merchantAliases).insertOnConflictUpdate(
+      MerchantAliasesCompanion.insert(fromKey: fromKey, name: name.trim(), updatedAt: Value(clock())),
+    );
+  }
+
+  Future<void> forgetMerchantAlias(String fromKey) =>
+      (delete(merchantAliases)..where((a) => a.fromKey.equals(fromKey))).go();
 
   // --- Isola (docs/ISLAND.md) ---------------------------------------------
 

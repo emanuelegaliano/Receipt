@@ -2247,6 +2247,271 @@ class MerchantRulesCompanion extends UpdateCompanion<MerchantRule> {
   }
 }
 
+class $MerchantAliasesTable extends MerchantAliases
+    with TableInfo<$MerchantAliasesTable, MerchantAliase> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $MerchantAliasesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _fromKeyMeta = const VerificationMeta(
+    'fromKey',
+  );
+  @override
+  late final GeneratedColumn<String> fromKey = GeneratedColumn<String>(
+    'from_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [fromKey, name, updatedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'merchant_aliases';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<MerchantAliase> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('from_key')) {
+      context.handle(
+        _fromKeyMeta,
+        fromKey.isAcceptableOrUnknown(data['from_key']!, _fromKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_fromKeyMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {fromKey};
+  @override
+  MerchantAliase map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return MerchantAliase(
+      fromKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}from_key'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $MerchantAliasesTable createAlias(String alias) {
+    return $MerchantAliasesTable(attachedDatabase, alias);
+  }
+}
+
+class MerchantAliase extends DataClass implements Insertable<MerchantAliase> {
+  final String fromKey;
+  final String name;
+  final DateTime updatedAt;
+  const MerchantAliase({
+    required this.fromKey,
+    required this.name,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['from_key'] = Variable<String>(fromKey);
+    map['name'] = Variable<String>(name);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  MerchantAliasesCompanion toCompanion(bool nullToAbsent) {
+    return MerchantAliasesCompanion(
+      fromKey: Value(fromKey),
+      name: Value(name),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory MerchantAliase.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return MerchantAliase(
+      fromKey: serializer.fromJson<String>(json['fromKey']),
+      name: serializer.fromJson<String>(json['name']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'fromKey': serializer.toJson<String>(fromKey),
+      'name': serializer.toJson<String>(name),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  MerchantAliase copyWith({
+    String? fromKey,
+    String? name,
+    DateTime? updatedAt,
+  }) => MerchantAliase(
+    fromKey: fromKey ?? this.fromKey,
+    name: name ?? this.name,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  MerchantAliase copyWithCompanion(MerchantAliasesCompanion data) {
+    return MerchantAliase(
+      fromKey: data.fromKey.present ? data.fromKey.value : this.fromKey,
+      name: data.name.present ? data.name.value : this.name,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MerchantAliase(')
+          ..write('fromKey: $fromKey, ')
+          ..write('name: $name, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(fromKey, name, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is MerchantAliase &&
+          other.fromKey == this.fromKey &&
+          other.name == this.name &&
+          other.updatedAt == this.updatedAt);
+}
+
+class MerchantAliasesCompanion extends UpdateCompanion<MerchantAliase> {
+  final Value<String> fromKey;
+  final Value<String> name;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const MerchantAliasesCompanion({
+    this.fromKey = const Value.absent(),
+    this.name = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  MerchantAliasesCompanion.insert({
+    required String fromKey,
+    required String name,
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : fromKey = Value(fromKey),
+       name = Value(name);
+  static Insertable<MerchantAliase> custom({
+    Expression<String>? fromKey,
+    Expression<String>? name,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (fromKey != null) 'from_key': fromKey,
+      if (name != null) 'name': name,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  MerchantAliasesCompanion copyWith({
+    Value<String>? fromKey,
+    Value<String>? name,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return MerchantAliasesCompanion(
+      fromKey: fromKey ?? this.fromKey,
+      name: name ?? this.name,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (fromKey.present) {
+      map['from_key'] = Variable<String>(fromKey.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MerchantAliasesCompanion(')
+          ..write('fromKey: $fromKey, ')
+          ..write('name: $name, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $SettingsTable extends Settings with TableInfo<$SettingsTable, Setting> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -2997,6 +3262,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $RecurrencesTable recurrences = $RecurrencesTable(this);
   late final $ExpensesTable expenses = $ExpensesTable(this);
   late final $MerchantRulesTable merchantRules = $MerchantRulesTable(this);
+  late final $MerchantAliasesTable merchantAliases = $MerchantAliasesTable(
+    this,
+  );
   late final $SettingsTable settings = $SettingsTable(this);
   late final $PlantingsTable plantings = $PlantingsTable(this);
   late final $LimitSnapshotsTable limitSnapshots = $LimitSnapshotsTable(this);
@@ -3010,6 +3278,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     recurrences,
     expenses,
     merchantRules,
+    merchantAliases,
     settings,
     plantings,
     limitSnapshots,
@@ -4975,6 +5244,183 @@ typedef $$MerchantRulesTableProcessedTableManager =
       MerchantRule,
       PrefetchHooks Function({bool categoryId})
     >;
+typedef $$MerchantAliasesTableCreateCompanionBuilder =
+    MerchantAliasesCompanion Function({
+      required String fromKey,
+      required String name,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+typedef $$MerchantAliasesTableUpdateCompanionBuilder =
+    MerchantAliasesCompanion Function({
+      Value<String> fromKey,
+      Value<String> name,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$MerchantAliasesTableFilterComposer
+    extends Composer<_$AppDatabase, $MerchantAliasesTable> {
+  $$MerchantAliasesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get fromKey => $composableBuilder(
+    column: $table.fromKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$MerchantAliasesTableOrderingComposer
+    extends Composer<_$AppDatabase, $MerchantAliasesTable> {
+  $$MerchantAliasesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get fromKey => $composableBuilder(
+    column: $table.fromKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$MerchantAliasesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $MerchantAliasesTable> {
+  $$MerchantAliasesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get fromKey =>
+      $composableBuilder(column: $table.fromKey, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$MerchantAliasesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $MerchantAliasesTable,
+          MerchantAliase,
+          $$MerchantAliasesTableFilterComposer,
+          $$MerchantAliasesTableOrderingComposer,
+          $$MerchantAliasesTableAnnotationComposer,
+          $$MerchantAliasesTableCreateCompanionBuilder,
+          $$MerchantAliasesTableUpdateCompanionBuilder,
+          (
+            MerchantAliase,
+            BaseReferences<
+              _$AppDatabase,
+              $MerchantAliasesTable,
+              MerchantAliase
+            >,
+          ),
+          MerchantAliase,
+          PrefetchHooks Function()
+        > {
+  $$MerchantAliasesTableTableManager(
+    _$AppDatabase db,
+    $MerchantAliasesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$MerchantAliasesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$MerchantAliasesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$MerchantAliasesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> fromKey = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => MerchantAliasesCompanion(
+                fromKey: fromKey,
+                name: name,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String fromKey,
+                required String name,
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => MerchantAliasesCompanion.insert(
+                fromKey: fromKey,
+                name: name,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$MerchantAliasesTable, MerchantAliase>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $MerchantAliasesTable,
+                    MerchantAliase
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$MerchantAliasesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $MerchantAliasesTable,
+      MerchantAliase,
+      $$MerchantAliasesTableFilterComposer,
+      $$MerchantAliasesTableOrderingComposer,
+      $$MerchantAliasesTableAnnotationComposer,
+      $$MerchantAliasesTableCreateCompanionBuilder,
+      $$MerchantAliasesTableUpdateCompanionBuilder,
+      (
+        MerchantAliase,
+        BaseReferences<_$AppDatabase, $MerchantAliasesTable, MerchantAliase>,
+      ),
+      MerchantAliase,
+      PrefetchHooks Function()
+    >;
 typedef $$SettingsTableCreateCompanionBuilder = SettingsCompanion Function({
   required String key,
   required String value,
@@ -5455,6 +5901,8 @@ class $AppDatabaseManager {
       $$ExpensesTableTableManager(_db, _db.expenses);
   $$MerchantRulesTableTableManager get merchantRules =>
       $$MerchantRulesTableTableManager(_db, _db.merchantRules);
+  $$MerchantAliasesTableTableManager get merchantAliases =>
+      $$MerchantAliasesTableTableManager(_db, _db.merchantAliases);
   $$SettingsTableTableManager get settings =>
       $$SettingsTableTableManager(_db, _db.settings);
   $$PlantingsTableTableManager get plantings =>

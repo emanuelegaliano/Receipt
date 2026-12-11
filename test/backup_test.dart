@@ -23,6 +23,7 @@ void main() {
             .map((e) => '${e.id} ${e.amountCents} ${e.date} ${e.merchant} ${e.categoryId} ${e.accountId}')
             .toList(),
         (await db.loadMerchantRules()).toString(),
+        (await db.loadMerchantAliases()).toString(),
         await db.setting('receipt_lang') ?? '',
       ];
 
@@ -33,6 +34,7 @@ void main() {
     final src = AppDatabase(NativeDatabase.memory());
     await loadDemoData(src, DateTime(2026, 10));
     await src.learnMerchant('ESSELUNGA', (await src.allCategories()).first.id);
+    await src.learnMerchantAlias('CDS', 'Famila');
     await src.setSetting('receipt_lang', 'en');
     final withPhoto = (await src.select(src.expenses).get()).first;
     await src.saveExpense(ExpensesCompanion(id: Value(withPhoto.id), receiptPath: Value(photo.path)));

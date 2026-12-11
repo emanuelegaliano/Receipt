@@ -220,6 +220,7 @@ Future<void> restore(AppDatabase db, BackupPreview backup, {required String rece
     final categories = await source.select(source.categories).get();
     final expenses = await source.select(source.expenses).get();
     final rules = await source.select(source.merchantRules).get();
+    final aliases = await source.select(source.merchantAliases).get();
     final settings = await source.select(source.settings).get();
     final plantings = await source.select(source.plantings).get();
     final snapshots = await source.select(source.limitSnapshots).get();
@@ -254,6 +255,7 @@ Future<void> restore(AppDatabase db, BackupPreview backup, {required String rece
       await db.delete(db.expenses).go();
       await db.delete(db.recurrences).go();
       await db.delete(db.merchantRules).go();
+      await db.delete(db.merchantAliases).go();
       await db.delete(db.categories).go();
       await db.delete(db.accounts).go();
       await db.delete(db.settings).go();
@@ -265,6 +267,7 @@ Future<void> restore(AppDatabase db, BackupPreview backup, {required String rece
         b.insertAll(db.recurrences, recurrences);
         b.insertAll(db.expenses, [for (final e in expenses) e.copyWith(receiptPath: Value(relocate(e.receiptPath)))]);
         b.insertAll(db.merchantRules, rules);
+        b.insertAll(db.merchantAliases, aliases);
         b.insertAll(db.settings, settings);
         b.insertAll(db.plantings, plantings);
         b.insertAll(db.limitSnapshots, snapshots);

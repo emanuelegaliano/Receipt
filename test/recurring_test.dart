@@ -72,7 +72,8 @@ void main() {
     await db.setRepeat(e.id, Repeat.monthly);
     expect((await db.recurrenceById((await db.expenseById(e.id))!.recurrenceId!))!.nextDate, day(2027, 1, 10));
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 4);
+    expect(version.read<int>('user_version'), 5);
+    expect(await db.loadMerchantAliases(), isEmpty);
   });
 
   group('nel database', () {

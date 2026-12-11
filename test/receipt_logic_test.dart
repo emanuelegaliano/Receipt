@@ -35,6 +35,30 @@ void main() {
       expect(merchantKey('OJC MARKETING SDN BHD'), 'OJC MARKETING');
       expect(merchantKey('Caffè Rossi & Figli'), 'CAFFE ROSSI AND FIGLI');
     });
+    test('merchantKey: "unipersonale" e forme societarie attaccate', () {
+      for (final name in [
+        'The Bakery S.r.l.unipersonale',
+        'The Bakery S.R.L. Unipersonale',
+        'The Bakery S.r.l,unipersonale',
+        'The Bakery S.R.L. unipersonale',
+      ]) {
+        expect(merchantKey(name), 'THE BAKERY', reason: name);
+      }
+      expect(merchantKey('Cds S.pa'), 'CDS');
+      expect(merchantKey('Coco Bar'), 'COCO BAR');
+      expect(merchantKey('Spass Pub'), 'SPASS PUB');
+    });
+    test('resolveMerchant propone il nome che hai già usato', () {
+      const recent = ['The Bakery', 'Famila', 'Conad'];
+      const aliases = {'CDS': 'Famila'};
+      expect(resolveMerchant('THE BAKERY S.R.L. UNIPERSONALE', aliases: aliases, recent: recent), 'The Bakery');
+      expect(resolveMerchant('Cds S.p.A.', aliases: aliases, recent: recent), 'Famila');
+      expect(resolveMerchant('Bar Nuovo', aliases: aliases, recent: recent), 'Bar Nuovo');
+      expect(resolveMerchant('', aliases: aliases, recent: recent), '');
+    });
+    test('distinctMerchants tiene il nome più recente di ogni esercente', () {
+      expect(distinctMerchants(['The Bakery', 'The Bakery S.r.l.', 'Conad', 'CONAD', 'Coop']), ['The Bakery', 'Conad', 'Coop']);
+    });
     test('displayMerchant', () {
       expect(displayMerchant('*** SUPERMERCATO MILANO ***'), 'Supermercato Milano');
       expect(displayMerchant('UNKNOWN'), '');

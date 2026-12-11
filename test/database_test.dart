@@ -9,6 +9,24 @@ void main() {
   setUp(() => db = AppDatabase(NativeDatabase.memory()));
   tearDown(() => db.close());
 
+  test('nomi scelti al posto di quelli letti: impara, sostituisce, dimentica', () async {
+    await db.learnMerchantAlias('CDS', 'Famila');
+    expect(await db.loadMerchantAliases(), {'CDS': 'Famila'});
+    await db.learnMerchantAlias('CDS', ' Famila Superstore ');
+    expect(await db.loadMerchantAliases(), {'CDS': 'Famila Superstore'});
+    await db.forgetMerchantAlias('CDS');
+    expect(await db.loadMerchantAliases(), isEmpty);
+  });
+
+  test('esercenti usati dal più recente', () async {
+    final cat = (await db.allCategories()).first.id, acc = (await db.watchAccounts().first).first.id;
+    for (final (name, day) in [('Conad', 1), ('Coop', 5), ('Conad', 10), ('', 12)]) {
+      await db.saveExpense(ExpensesCompanion.insert(
+          amountCents: 100, date: DateTime(2026, 10, day), categoryId: cat, accountId: acc, merchant: Value(name)));
+    }
+    expect(await db.recentMerchants(), ['Conad', 'Coop']);
+  });
+
   test('al primo avvio ci sono Carta, Contanti e le categorie di base', () async {
     final accounts = await db.watchAccounts().first;
     expect(accounts.map((a) => a.name), ['Carta', 'Contanti']);
