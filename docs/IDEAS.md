@@ -3,12 +3,6 @@
 By importance, from 1 to 10. The letter is the size, where it is known: S
 hours, M days, L a week or more.
 
-- **[7 · S] Tapping a category in the summary shows only its movements**.
-  `ExpensesScreen` can already filter by category (`_categoryFilter` in
-  `lib/ui/expenses_screen.dart`): a tap on a row of the categories card opens
-  the month's movements with that filter on. The other way, filtering the
-  "Ultimi movimenti" card in place, changes something that is often below the
-  bottom of the screen.
 - **[7 · S] The APK is about 120 MB**. The release is already built for arm64
   only (`--target-platform android-arm64` in `.github/workflows/release.yml`),
   but that applies to Flutter's libraries, not to ONNX Runtime: v0.4.1 still
@@ -45,12 +39,8 @@ hours, M days, L a week or more.
   not on the whole app. First a prototype of the summary screen, to check how
   text reads over a blurred painting, what glass looks like with the painting
   turned off (on a flat background it is only grey), and the speed on a real
-  mid-range phone.
-  - **The bottom bar without "Movimenti"**: the list opens only from "Vedi
-    tutti" in "Ultimi movimenti" (today `onSeeAll` in `lib/ui/home_shell.dart`
-    switches tab; it would open a page). The bar is left with two tabs,
-    Riepilogo and Categorie: keep it or move Categorie elsewhere. Can go out
-    before the rest of the refactor.
+  mid-range phone. The bottom bar has two tabs since "Movimenti" left it:
+  decide whether it stays or Categorie moves elsewhere.
 - **[5 · M] "At this pace" in the monthly summary**: where the month will
   probably end for the categories with a limit, with a band, next to the sum of
   the limits. See [the model in detail](#at-this-pace-the-month-end-forecast)

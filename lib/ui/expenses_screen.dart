@@ -7,9 +7,19 @@ import 'format.dart';
 import 'l10n.dart';
 import 'widgets.dart';
 
+/// Apre i movimenti del mese scelto: tutti ("Vedi tutti" nel Riepilogo) o
+/// già filtrati su [category] (toccando una categoria). Sopra il quadro del
+/// giorno, come le schede.
+Future<void> openExpenses(BuildContext context, {Category? category}) => Navigator.push(
+  context,
+  MaterialPageRoute<void>(builder: (_) => ArtBackground(child: ExpensesScreen(category: category))),
+);
+
 /// Movimenti del mese raggruppati per giorno, con ricerca e filtri.
 class ExpensesScreen extends StatefulWidget {
-  const ExpensesScreen({super.key});
+  /// La categoria da cui si parte, già filtrata; null per tutti i movimenti.
+  final Category? category;
+  const ExpensesScreen({super.key, this.category});
 
   @override
   State<ExpensesScreen> createState() => _ExpensesScreenState();
@@ -18,7 +28,7 @@ class ExpensesScreen extends StatefulWidget {
 class _ExpensesScreenState extends State<ExpensesScreen> {
   String _query = '';
   int? _accountFilter;
-  int? _categoryFilter;
+  late int? _categoryFilter = widget.category?.id;
 
   bool _matches(ExpenseView e) {
     if (_accountFilter != null && e.account.id != _accountFilter) return false;
@@ -47,13 +57,31 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
       ));
   }
 
+  Widget _categoryChip(Category c, AppLocalizations l) => Padding(
+    padding: const EdgeInsets.only(right: 8),
+    child: FilterChip(
+      avatar: Icon(iconOf(c), size: 18, color: Color(c.color)),
+      label: Text(categoryLabel(c, l)),
+      selected: _categoryFilter == c.id,
+      onSelected: (s) => setState(() => _categoryFilter = s ? c.id : null),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final services = AppServices.of(context);
     final scheme = Theme.of(context).colorScheme;
     final l = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: Text(l.navTransactions), actions: const [PaintingInfoButton()]),
+      appBar: AppBar(
+        // Il nome della categoria finché il filtro è quello da cui si è partiti.
+        title: Text(
+          widget.category != null && _categoryFilter == widget.category!.id
+              ? categoryLabel(widget.category!, l)
+              : l.navTransactions,
+        ),
+        actions: const [PaintingInfoButton()],
+      ),
       body: ValueListenableBuilder<DateTime>(
         valueListenable: services.month,
         builder: (context, month, _) => StreamBuilder<List<ExpenseView>>(
@@ -62,7 +90,12 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
             final all = snap.data ?? const <ExpenseView>[];
             final items = all.where(_matches).toList();
             final accounts = {for (final e in all) e.account.id: e.account}.values.toList();
-            final categories = {for (final e in all) e.category.id: e.category}.values.toList();
+            // La categoria di partenza c'è sempre, per prima, anche senza spese
+            // nel mese: così si vede che il filtro è attivo e lo si può togliere.
+            final start = widget.category;
+            final categories = {
+              for (final c in [?start, ...all.map((e) => e.category)]) c.id: c,
+            }.values.toList();
 
             // Raggruppa per giorno (la lista arriva già ordinata per data).
             final groups = <DateTime, List<ExpenseView>>{};
@@ -87,7 +120,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                     ),
                   ),
                 ),
-                if (accounts.length > 1 || categories.length > 1)
+                if (accounts.length > 1 || categories.length > 1 || _categoryFilter != null || _accountFilter != null)
                   SliverToBoxAdapter(
                     child: SizedBox(
                       height: 48,
@@ -95,6 +128,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                         scrollDirection: Axis.horizontal,
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         children: [
+                          if (start != null) _categoryChip(start, l),
                           for (final a in accounts)
                             Padding(
                               padding: const EdgeInsets.only(right: 8),
@@ -106,15 +140,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                               ),
                             ),
                           for (final c in categories)
-                            Padding(
-                              padding: const EdgeInsets.only(right: 8),
-                              child: FilterChip(
-                                avatar: Icon(iconOf(c), size: 18, color: Color(c.color)),
-                                label: Text(categoryLabel(c, l)),
-                                selected: _categoryFilter == c.id,
-                                onSelected: (s) => setState(() => _categoryFilter = s ? c.id : null),
-                              ),
-                            ),
+                            if (c.id != start?.id) _categoryChip(c, l),
                         ],
                       ),
                     ),

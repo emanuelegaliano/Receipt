@@ -1,0 +1,136 @@
+import 'package:drift/drift.dart' show Value;
+import 'package:drift/native.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:receipt_app/app_services.dart';
+import 'package:receipt_app/art/daily_art.dart';
+import 'package:receipt_app/data/database.dart';
+import 'package:receipt_app/data/demo_data.dart';
+import 'package:receipt_app/data/photos.dart';
+import 'package:receipt_app/island/island_service.dart';
+import 'package:receipt_app/l10n/app_localizations.dart';
+import 'package:receipt_app/security/app_lock.dart';
+import 'package:receipt_app/security/vault.dart';
+import 'package:receipt_app/ui/dashboard_screen.dart';
+import 'package:receipt_app/ui/expenses_screen.dart';
+import 'package:receipt_app/ui/home_shell.dart';
+import 'package:receipt_app/ui/widgets.dart';
+import 'package:receipt_app/update/updater.dart';
+
+/// La home senza la scheda Movimenti: i movimenti si aprono da "Vedi tutti"
+/// o toccando una categoria nel Riepilogo.
+void main() {
+  final now = DateTime(2026, 11, 29, 20);
+  late AppDatabase db;
+  late IslandService island;
+
+  setUp(() async {
+    db = AppDatabase(NativeDatabase.memory(), clock: () => now);
+    island = IslandService(db);
+    // Già risposto alle domande della prima apertura.
+    await db.setSetting('update_check', 'off');
+    await db.setSetting('daily_art', 'off');
+    await loadDemoData(db, DateTime(2026, 11));
+  });
+
+  Future<void> pumpHome(WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1080, 4800);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      AppServices(
+        db: db,
+        month: ValueNotifier(monthOf(now)),
+        appearance: ValueNotifier(const AppearanceSettings(language: 'it')),
+        lock: AppLock(),
+        photos: ReceiptPhotos(Future.value(DataKey.random())),
+        scanner: () => throw UnimplementedError(),
+        updater: Updater(),
+        art: DailyArt(db),
+        island: island,
+        child: MaterialApp(
+          locale: const Locale('it'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: const HomeShell(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> finish(WidgetTester tester) async {
+    island.dispose();
+    await tester.pumpWidget(const SizedBox());
+    // Le query in ascolto del Riepilogo si chiudono con un timer: chiuso nel
+    // tempo finto del test, il database aspetterebbe per sempre.
+    await tester.pump(const Duration(seconds: 1));
+    await tester.runAsync(db.close);
+  }
+
+  Finder dashboardScroll() => find.descendant(of: find.byType(DashboardScreen), matching: find.byType(Scrollable)).first;
+  Finder tilesInList() => find.descendant(of: find.byType(ExpensesScreen), matching: find.byType(ExpenseTile));
+  Finder appBarTitle(String text) => find.descendant(of: find.byType(AppBar), matching: find.text(text));
+
+  testWidgets('nella barra Riepilogo e Categorie; "Vedi tutti" apre i movimenti e si torna indietro', (tester) async {
+    await pumpHome(tester);
+    expect(find.byType(NavigationDestination), findsNWidgets(2));
+    expect(find.widgetWithText(NavigationDestination, 'Riepilogo'), findsOneWidget);
+    expect(find.widgetWithText(NavigationDestination, 'Categorie'), findsOneWidget);
+    expect(find.widgetWithText(NavigationDestination, 'Movimenti'), findsNothing);
+
+    await tester.scrollUntilVisible(find.text('Vedi tutti'), 300, scrollable: dashboardScroll());
+    await tester.tap(find.text('Vedi tutti'));
+    await tester.pumpAndSettle();
+    expect(appBarTitle('Movimenti'), findsOneWidget);
+    expect(tilesInList(), findsWidgets);
+    expect(find.byType(NavigationBar), findsNothing, reason: 'una pagina, non una scheda');
+
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.byType(ExpensesScreen), findsNothing);
+    expect(find.byType(NavigationBar), findsOneWidget);
+    await finish(tester);
+  });
+
+  testWidgets('toccando una categoria si vedono solo le sue spese del mese', (tester) async {
+    await pumpHome(tester);
+    // Nel mese della demo, Spesa: Esselunga (due volte), Lidl, Conad, Mercato rionale.
+    await tester.tap(find.widgetWithText(InkWell, 'Spesa').first);
+    await tester.pumpAndSettle();
+    expect(appBarTitle('Spesa'), findsOneWidget);
+    expect(tilesInList(), findsNWidgets(5));
+    for (final merchant in ['Lidl', 'Conad', 'Mercato rionale']) {
+      expect(find.descendant(of: find.byType(ExpensesScreen), matching: find.text(merchant)), findsOneWidget);
+    }
+    expect(find.descendant(of: find.byType(ExpensesScreen), matching: find.text('Bar Centrale')), findsNothing);
+    expect(tester.widget<FilterChip>(find.widgetWithText(FilterChip, 'Spesa')).selected, isTrue);
+
+    // Tolto il filtro, tutti i movimenti del mese.
+    await tester.tap(find.widgetWithText(FilterChip, 'Spesa'));
+    await tester.pumpAndSettle();
+    expect(appBarTitle('Movimenti'), findsOneWidget);
+    expect(tilesInList().evaluate().length, greaterThan(5));
+    await finish(tester);
+  });
+
+  testWidgets('una categoria con il limite ma senza spese: filtro visibile, nessun risultato', (tester) async {
+    await tester.runAsync(() async {
+      await db.saveCategory(
+        CategoriesCompanion.insert(name: 'Vuota', icon: 'other', color: 0, monthlyLimitCents: const Value(5000)),
+      );
+    });
+    await pumpHome(tester);
+    await tester.scrollUntilVisible(find.widgetWithText(InkWell, 'Vuota'), 300, scrollable: dashboardScroll());
+    // Ancora un po', che non resti sotto il pulsante Aggiungi.
+    await tester.drag(dashboardScroll(), const Offset(0, -400));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(InkWell, 'Vuota'));
+    await tester.pumpAndSettle();
+    expect(appBarTitle('Vuota'), findsOneWidget);
+    expect(tester.widget<FilterChip>(find.widgetWithText(FilterChip, 'Vuota')).selected, isTrue);
+    expect(tilesInList(), findsNothing);
+    expect(find.text('Nessun risultato'), findsOneWidget);
+    await finish(tester);
+  });
+}

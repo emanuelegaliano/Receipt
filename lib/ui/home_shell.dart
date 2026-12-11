@@ -5,7 +5,6 @@ import '../update/update_ui.dart';
 import 'categories_screen.dart';
 import 'dashboard_screen.dart';
 import 'expense_form_screen.dart';
-import 'expenses_screen.dart';
 import 'l10n.dart';
 import 'scan_flow.dart';
 
@@ -82,16 +81,17 @@ class _HomeShellState extends State<HomeShell> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    // Il quadro del giorno sta dietro le tre schermate principali; le altre
-    // (impostazioni, moduli) restano su fondo pieno.
+    // Il quadro del giorno sta dietro le schermate principali (le due schede
+    // e i movimenti); le altre (impostazioni, moduli) restano su fondo pieno.
     return ArtBackground(
       child: Scaffold(
         body: IndexedStack(
           index: _tab,
-          children: [
-            DashboardScreen(onSeeAll: () => setState(() => _tab = 1)),
-            const ExpensesScreen(),
-            const CategoriesScreen(),
+          children: const [
+            // I movimenti non hanno una scheda: si aprono da "Vedi tutti" o
+            // toccando una categoria nel Riepilogo.
+            DashboardScreen(),
+            CategoriesScreen(),
           ],
         ),
         floatingActionButton: FloatingActionButton.extended(
@@ -107,11 +107,6 @@ class _HomeShellState extends State<HomeShell> {
               icon: const Icon(Icons.pie_chart_outline),
               selectedIcon: const Icon(Icons.pie_chart),
               label: l.navSummary,
-            ),
-            NavigationDestination(
-              icon: const Icon(Icons.receipt_long_outlined),
-              selectedIcon: const Icon(Icons.receipt_long),
-              label: l.navTransactions,
             ),
             NavigationDestination(
               icon: const Icon(Icons.category_outlined),
