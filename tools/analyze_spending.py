@@ -479,14 +479,14 @@ def simulate_rule(seed=7, users=1500):
         settimana gamma, forma 4: ±50%); irregolare_forte con forma 2 (±70%);
       - viaggio: come poisson, ma in un mese dell'anno 7 giorni di fila senza
         registrare (una settimana via).
-    Due regole sugli stessi utenti: quella di oggi (buco tollerato tra 5 e 10
-    giorni) e una variante con il minimo a 8."""
+    Due regole sugli stessi utenti: buco tollerato tra 5 e 10 giorni (fino
+    alla 0.4.1) e tra 8 e 10 (quella di oggi)."""
     rng = np.random.default_rng(seed)
     lambdas = [0.5, 0.75, 1.0, 1.5, 2.0, 3.0]
     months = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
     total = 90 + sum(months)
     kinds = ['poisson', 'irregolare', 'irregolare_forte', 'viaggio']
-    gaps = {'attuale': rules.MIN_GAP, 'minimo_8': 8}
+    gaps = {'min5': 5, 'min8': 8}
     year_any = {k: {g: [] for g in gaps} for k in kinds}
     month_denied = {k: {g: [] for g in gaps} for k in kinds}
     for lam in lambdas:
@@ -517,8 +517,8 @@ def simulate_rule(seed=7, users=1500):
             for g in gaps:
                 month_denied[kind][g].append(round(denied[g] / (users * 12), 4))
                 year_any[kind][g].append(round(hit_years[g] / users, 4))
-    curve = [dict(rate=float(r), now=round(rules.gap_limit(float(r)), 2),
-                  min8=round(10.0 if r < 0.01 else min(max(math.log(3000 * r) / r, 8), 10), 2))
+    curve = [dict(rate=float(r), min5=round(10.0 if r < 0.01 else min(max(math.log(3000 * r) / r, 5), 10), 2),
+                  min8=round(rules.gap_limit(float(r)), 2))
              for r in np.round(np.arange(0.1, 3.01, 0.05), 2)]
     return dict(lambdas=lambdas, month_denied=month_denied, year_any=year_any, users=users, gap_curve=curve)
 
@@ -592,11 +592,11 @@ def dashboard_tables(r: dict, e) -> dict:
         oggi_giorno=r['projection']['day'], limite=round(r['projection']['limit']),
         cat_nuovi=r['categorizer']['first_time'], cat_nuovi_ok_pct=round(r['categorizer']['first_time_ok'] * 100),
         cat_ripetuti_ok_pct=round(r['categorizer']['repeat_ok'] * 100), cat_casi=len(r['categorizer']['cases']),
-        viaggio_attuale_pct=round(sim['year_any']['viaggio']['attuale'][i15l] * 100),
-        viaggio_min8_pct=round(sim['year_any']['viaggio']['minimo_8'][i15l] * 100),
-        irregolare_attuale_pct=round(sim['year_any']['irregolare']['attuale'][i15l] * 100),
-        irregolare_min8_pct=round(sim['year_any']['irregolare']['minimo_8'][i15l] * 100),
-        poisson_attuale_pct=round(sim['year_any']['poisson']['attuale'][i15l] * 100),
+        viaggio_min5_pct=round(sim['year_any']['viaggio']['min5'][i15l] * 100),
+        viaggio_min8_pct=round(sim['year_any']['viaggio']['min8'][i15l] * 100),
+        irregolare_min5_pct=round(sim['year_any']['irregolare']['min5'][i15l] * 100),
+        irregolare_min8_pct=round(sim['year_any']['irregolare']['min8'][i15l] * 100),
+        poisson_min5_pct=round(sim['year_any']['poisson']['min5'][i15l] * 100),
         sim_utenti=sim['users'], buco_min=round(min(gaps26), 1), buco_max=round(max(gaps26), 1),
         stesso_giorno_pct=round(r['recording']['lag']['same_day'] * 100),
         domenica_pct=round(r['recording']['lag']['sunday'] * 100),

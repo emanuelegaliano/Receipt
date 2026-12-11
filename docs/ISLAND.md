@@ -44,13 +44,15 @@ The recording rhythm is modelled as a Poisson process with rate λ (records per 
 - Only the days of M from the first record ever are considered.
 - **Count:** the records in M must be at least half of the expected ones, λ × days considered. Half, because saving
   can also mean going out less.
-- **Gaps:** no run of days without records longer than G, where G = ln(3000·λ) / λ, kept between 5 and 10 days (10
-  when λ = 0). With this G, a gap that long happens by chance less than once in a hundred normal months.
+- **Gaps:** no run of days without records longer than G, where G = ln(3000·λ) / λ, kept between 8 and 10 days (10
+  when λ = 0). With this G, a gap that long happens by chance less than once in a hundred normal months. The floor of
+  8 lets a week away without records always pass: with the formula alone, the more you record the fewer days you can
+  skip, and from 1.2 records a day not even a week.
 
 | Rhythm | Longest gap |
 |---|---|
-| 2 a day | 5 days |
-| 1 a day | 8 days |
+| 1 a day or more | 8 days |
+| 0.8 a day | 9 days |
 | 1 every 2 days or less | 10 days |
 
 The date of the expense counts, not when it was entered: recording all the week's receipts on Sunday is fine. A

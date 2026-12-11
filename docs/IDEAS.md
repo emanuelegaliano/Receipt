@@ -3,14 +3,6 @@
 By importance, from 1 to 10. The letter is the size, where it is known: S
 hours, M days, L a week or more.
 
-- **[9 · S] Island: tolerate at least 8 days without records, not 5**
-  (`minGap` in `lib/island/rules.dart`, its tests and the table in
-  `docs/ISLAND.md`). With the current rule someone who records 1.5 expenses a
-  day and is away for a week without recording loses that month's plant in 85%
-  of simulated years; with 8 days, 13%. Today the more you record, the fewer
-  days you can skip: from 1.2 records a day the rule does not tolerate even a
-  week. Simulation in `tools/analyze_spending.py` (`simulate_rule`). Already
-  agreed.
 - **[7 · S] Tapping a category in the summary shows only its movements**.
   `ExpensesScreen` can already filter by category (`_categoryFilter` in
   `lib/ui/expenses_screen.dart`): a tap on a row of the categories card opens

@@ -29,8 +29,9 @@ void main() {
     expect(prudentRate(5, 0), 0);
   });
 
-  test('buco tollerato: 5 giorni a 2 al giorno, 8 a 1 al giorno, mai più di 10', () {
-    expect(gapLimit(2), 5);
+  test('buco tollerato: almeno 8 giorni, anche a chi registra tanto, mai più di 10', () {
+    expect(gapLimit(5), 8);
+    expect(gapLimit(2), 8, reason: 'la formula darebbe 4,3');
     expect(gapLimit(1), closeTo(8.0, 0.01));
     expect(gapLimit(0.8), closeTo(9.7, 0.05));
     expect(gapLimit(0.5), 10);
@@ -75,6 +76,30 @@ void main() {
         firstRecord: first,
       );
       expect((ok.longestGap, ok.ok), (9, true));
+    });
+
+    test('una settimana via è tollerata anche a chi registra tanto', () {
+      // Due spese al giorno nei 90 giorni prima: λ prudente 1,7. La formula
+      // darebbe 5 giorni, ne valgono 8.
+      List<DateTime> twice(DateTime from, int days) => [
+        for (final d in everyDay(from, days)) ...[d, d.add(const Duration(hours: 6))],
+      ];
+      final busy = twice(DateTime(2026, 8, 3), 90);
+      // Via dall'11 al 17 novembre: 7 giorni senza spese.
+      final c = checkRecording(
+        month: 202611,
+        dates: [...busy, ...twice(DateTime(2026, 11, 1), 10), ...twice(DateTime(2026, 11, 18), 13)],
+        firstRecord: first,
+      );
+      expect(c.rate, closeTo(1.70, 0.01));
+      expect((c.longestGap, c.gapAllowed, c.ok), (7, 8.0, true));
+      // 9 giorni invece no.
+      final long = checkRecording(
+        month: 202611,
+        dates: [...busy, ...twice(DateTime(2026, 11, 1), 10), ...twice(DateTime(2026, 11, 20), 11)],
+        firstRecord: first,
+      );
+      expect((long.longestGap, long.ok), (9, false));
     });
 
     test('troppe poche spese rispetto al solito no, anche senza buchi', () {

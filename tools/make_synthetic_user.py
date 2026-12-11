@@ -124,7 +124,7 @@ def months_between(a: int, b: int):
         m = add_months(m, 1)
 
 
-HISTORY_DAYS, MIN_GAP, MAX_GAP = 90, 5, 10
+HISTORY_DAYS, MIN_GAP, MAX_GAP = 90, 8, 10
 
 
 def prudent_rate(records: int, days: int) -> float:
