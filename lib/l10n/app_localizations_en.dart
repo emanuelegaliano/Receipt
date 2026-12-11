@@ -265,7 +265,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noSpendingMessage =>
-      'Tap \"Add\" to photograph a receipt or enter an expense manually.';
+      'Tap + at the bottom to photograph a receipt or enter an expense manually.';
 
   @override
   String get spentThisMonth => 'Spent this month';

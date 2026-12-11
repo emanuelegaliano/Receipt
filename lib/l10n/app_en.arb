@@ -76,7 +76,7 @@
   "summaryTitle": "Monthly summary",
   "settings": "Settings",
   "noSpendingTitle": "No expenses this month",
-  "noSpendingMessage": "Tap \"Add\" to photograph a receipt or enter an expense manually.",
+  "noSpendingMessage": "Tap + at the bottom to photograph a receipt or enter an expense manually.",
   "spentThisMonth": "Spent this month",
   "sameAsMonth": "Same as {month}",
   "percentVsMonth": "{change}% vs {month}",

@@ -4,6 +4,7 @@ import '../app_services.dart';
 import '../data/database.dart';
 import '../data/forecast.dart';
 import '../data/weekdays.dart';
+import 'floating_bar.dart';
 import 'forecast_ui.dart';
 import 'l10n.dart';
 import 'weekday_card.dart';
@@ -63,7 +64,7 @@ class _TrendsScreenState extends State<TrendsScreen> {
               );
             }
             return ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+              padding: EdgeInsets.fromLTRB(16, 8, 16, bottomClearance(context)),
               children: [
                 ForecastCard(forecast: forecast),
                 if (forecast != null && forecast.categories.isNotEmpty) ...[

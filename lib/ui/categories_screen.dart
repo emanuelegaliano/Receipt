@@ -6,6 +6,7 @@ import '../art/art_ui.dart';
 import '../data/database.dart';
 import '../island/island_ui.dart';
 import 'color_wheel.dart';
+import 'floating_bar.dart';
 import 'format.dart';
 import 'l10n.dart';
 import 'widgets.dart';
@@ -45,7 +46,7 @@ class CategoriesScreen extends StatelessWidget {
               builder: (context, snap) {
                 final cats = snap.data ?? const <Category>[];
                 return ListView(
-                  padding: const EdgeInsets.only(bottom: 96),
+                  padding: EdgeInsets.only(bottom: bottomClearance(context)),
                   children: [
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),

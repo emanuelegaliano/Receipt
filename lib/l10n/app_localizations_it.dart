@@ -267,7 +267,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get noSpendingMessage =>
-      'Tocca \"Aggiungi\" per fotografare uno scontrino o inserire una spesa a mano.';
+      'Tocca + in basso per fotografare uno scontrino o inserire una spesa a mano.';
 
   @override
   String get spentThisMonth => 'Speso questo mese';

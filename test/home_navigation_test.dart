@@ -11,8 +11,11 @@ import 'package:receipt_app/island/island_service.dart';
 import 'package:receipt_app/l10n/app_localizations.dart';
 import 'package:receipt_app/security/app_lock.dart';
 import 'package:receipt_app/security/vault.dart';
+import 'package:receipt_app/ui/categories_screen.dart';
 import 'package:receipt_app/ui/dashboard_screen.dart';
+import 'package:receipt_app/ui/expense_form_screen.dart';
 import 'package:receipt_app/ui/expenses_screen.dart';
+import 'package:receipt_app/ui/floating_bar.dart';
 import 'package:receipt_app/ui/home_shell.dart';
 import 'package:receipt_app/ui/trends_screen.dart';
 import 'package:receipt_app/ui/widgets.dart';
@@ -34,8 +37,8 @@ void main() {
     await loadDemoData(db, DateTime(2026, 11));
   });
 
-  Future<void> pumpHome(WidgetTester tester) async {
-    tester.view.physicalSize = const Size(1080, 4800);
+  Future<void> pumpHome(WidgetTester tester, {Size size = const Size(1080, 4800)}) async {
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
@@ -72,26 +75,26 @@ void main() {
   Finder dashboardScroll() => find.descendant(of: find.byType(DashboardScreen), matching: find.byType(Scrollable)).first;
   Finder tilesInList() => find.descendant(of: find.byType(ExpensesScreen), matching: find.byType(ExpenseTile));
   Finder appBarTitle(String text) => find.descendant(of: find.byType(AppBar), matching: find.text(text));
+  Finder tab(String label) => find.descendant(of: find.byType(FloatingNavBar), matching: find.text(label));
 
   testWidgets('nella barra Riepilogo, Andamento e Categorie; "Vedi tutti" apre i movimenti e si torna indietro', (tester) async {
     await pumpHome(tester);
-    expect(find.byType(NavigationDestination), findsNWidgets(3));
-    expect(find.widgetWithText(NavigationDestination, 'Riepilogo'), findsOneWidget);
-    expect(find.widgetWithText(NavigationDestination, 'Andamento'), findsOneWidget);
-    expect(find.widgetWithText(NavigationDestination, 'Categorie'), findsOneWidget);
-    expect(find.widgetWithText(NavigationDestination, 'Movimenti'), findsNothing);
+    for (final label in ['Riepilogo', 'Andamento', 'Categorie']) {
+      expect(tab(label), findsOneWidget);
+    }
+    expect(tab('Movimenti'), findsNothing);
 
     await tester.scrollUntilVisible(find.text('Vedi tutti'), 300, scrollable: dashboardScroll());
     await tester.tap(find.text('Vedi tutti'));
     await tester.pumpAndSettle();
     expect(appBarTitle('Movimenti'), findsOneWidget);
     expect(tilesInList(), findsWidgets);
-    expect(find.byType(NavigationBar), findsNothing, reason: 'una pagina, non una scheda');
+    expect(find.byType(FloatingNavBar), findsNothing, reason: 'una pagina, non una scheda');
 
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
     expect(find.byType(ExpensesScreen), findsNothing);
-    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byType(FloatingNavBar), findsOneWidget);
     await finish(tester);
   });
 
@@ -101,7 +104,7 @@ void main() {
     expect(find.descendant(of: find.byType(DashboardScreen), matching: find.textContaining('A questo ritmo')), findsNothing);
     expect(find.descendant(of: find.byType(DashboardScreen), matching: find.text('Quando spendi')), findsNothing);
 
-    await tester.tap(find.widgetWithText(NavigationDestination, 'Andamento'));
+    await tester.tap(tab('Andamento'));
     await tester.pumpAndSettle();
     final trends = find.byType(TrendsScreen);
     expect(find.descendant(of: trends, matching: find.text('A questo ritmo')), findsOneWidget);
@@ -140,7 +143,7 @@ void main() {
     });
     await pumpHome(tester);
     await tester.scrollUntilVisible(find.widgetWithText(InkWell, 'Vuota'), 300, scrollable: dashboardScroll());
-    // Ancora un po', che non resti sotto il pulsante Aggiungi.
+    // Ancora un po', che non resti sotto la barra.
     await tester.drag(dashboardScroll(), const Offset(0, -400));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(InkWell, 'Vuota'));
@@ -149,6 +152,83 @@ void main() {
     expect(tester.widget<FilterChip>(find.widgetWithText(FilterChip, 'Vuota')).selected, isTrue);
     expect(tilesInList(), findsNothing);
     expect(find.text('Nessun risultato'), findsOneWidget);
+    await finish(tester);
+  });
+
+  testWidgets('la barra sospesa: la scheda scelta è segnata', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await pumpHome(tester);
+    void selected(String label, bool yes) =>
+        expect(tester.getSemantics(tab(label)), isSemantics(isSelected: yes, isButton: true, hasTapAction: true), reason: label);
+    selected('Riepilogo', true);
+    selected('Andamento', false);
+
+    await tester.tap(tab('Categorie'));
+    await tester.pumpAndSettle();
+    selected('Categorie', true);
+    selected('Riepilogo', false);
+    expect(appBarTitle('Categorie'), findsOneWidget);
+
+    semantics.dispose();
+    await finish(tester);
+  });
+
+  testWidgets('il + apre il suo menu: prima le icone, poi le scritte; si chiude con la × e indietro', (tester) async {
+    await pumpHome(tester);
+    double fade(Finder of) => tester.widget<FadeTransition>(find.ancestor(of: of, matching: find.byType(FadeTransition)).first).opacity.value;
+
+    await tester.tap(find.byTooltip('Aggiungi'));
+    // A 70 ms dei 250 dell'apertura: il cerchio della fotocamera c'è già, la sua scritta non ancora.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 70));
+    expect(fade(find.byIcon(Icons.photo_camera_outlined)), greaterThan(0.5));
+    expect(fade(find.text('Fotografa uno scontrino')), 0);
+    await tester.pumpAndSettle();
+    for (final label in ['Fotografa uno scontrino', 'Scegli dalla galleria', 'Inserisci a mano']) {
+      expect(fade(find.text(label)), 1, reason: label);
+    }
+
+    // La × al posto del + chiude.
+    await tester.tap(find.byTooltip('Chiudi'));
+    await tester.pumpAndSettle();
+    expect(find.text('Inserisci a mano'), findsNothing);
+
+    // Anche indietro.
+    await tester.tap(find.byTooltip('Aggiungi'));
+    await tester.pumpAndSettle();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Inserisci a mano'), findsNothing);
+    expect(find.byType(FloatingNavBar), findsOneWidget);
+
+    // Una scelta chiude il menu e fa la sua cosa.
+    await tester.tap(find.byTooltip('Aggiungi'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Inserisci a mano'));
+    await tester.pumpAndSettle();
+    // Il modulo legge le categorie dal database: lasciamo finire la lettura vera.
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    await tester.pumpAndSettle();
+    expect(find.byType(ExpenseFormScreen), findsOneWidget);
+    expect(find.text('Fotografa uno scontrino'), findsNothing);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(ExpenseFormScreen), findsNothing);
+    await finish(tester);
+  });
+
+
+  testWidgets('in fondo alle tre schede resta lo spazio della barra: l\'ultima card non ci finisce sotto', (tester) async {
+    // Un telefono normale, 360 x 640.
+    await pumpHome(tester, size: const Size(1080, 1920));
+    final barTop = tester.getTopLeft(find.byType(FloatingNavBar)).dy;
+    expect(barTop, lessThan(640 - FloatingNavBar.height), reason: 'staccata dal fondo');
+    for (final (label, screen) in [('Riepilogo', DashboardScreen), ('Andamento', TrendsScreen), ('Categorie', CategoriesScreen)]) {
+      await tester.tap(tab(label));
+      await tester.pumpAndSettle();
+      final list = tester.widget<ListView>(find.descendant(of: find.byType(screen), matching: find.byType(ListView)).first);
+      expect((list.padding! as EdgeInsets).bottom, greaterThanOrEqualTo(640 - barTop + 8), reason: label);
+    }
     await finish(tester);
   });
 }

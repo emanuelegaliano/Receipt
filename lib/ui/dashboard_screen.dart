@@ -10,6 +10,7 @@ import '../data/budget.dart';
 import '../data/database.dart';
 import '../island/island_ui.dart';
 import 'expenses_screen.dart';
+import 'floating_bar.dart';
 import 'format.dart';
 import 'l10n.dart';
 import 'settings_screen.dart';
@@ -59,7 +60,7 @@ class DashboardScreen extends StatelessWidget {
               builder: (context, catSnap) {
                 final hasLimits = (catSnap.data ?? const <Category>[]).any((c) => c.monthlyLimitCents != null);
                 return ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
+                  padding: EdgeInsets.fromLTRB(16, 0, 16, bottomClearance(context)),
                   children: [
                     const MonthSwitcher(),
                     const SizedBox(height: 8),

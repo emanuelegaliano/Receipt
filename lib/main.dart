@@ -140,6 +140,8 @@ class ReceiptApp extends StatelessWidget {
           return base.copyWith(
             inputDecorationTheme: const InputDecorationTheme(border: OutlineInputBorder()),
             cardTheme: base.cardTheme.copyWith(margin: EdgeInsets.zero),
+            // Gli avvisi galleggiano sopra la barra sospesa, non da bordo a bordo.
+            snackBarTheme: base.snackBarTheme.copyWith(behavior: SnackBarBehavior.floating),
           );
         }
 
