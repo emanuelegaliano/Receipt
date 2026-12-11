@@ -2,6 +2,36 @@
 
 What changes in Receipt, one section per published version.
 
+## 0.5.0
+
+### New
+- Recurring expenses. "Repeat" in the expense form makes an expense come back every day, week or month, or every N
+  days, weeks, months or years. Receipt adds each copy on its day, like the latest one in the series, and tells you
+  what it added. A new frequency applies from the next copy, "Doesn't repeat" stops it, and deleting one asks
+  whether to delete the next ones too.
+- The Trends tab, between Summary and Categories:
+  - At this pace: where the month will probably end, worked out from the months you have already recorded, with the
+    range it will most likely fall in and a chart of the month next to the previous one. It needs one full month of
+    expenses and gets better with each month, up to a year. It counts the recurring expenses still to come and the
+    big expenses you had in the same month last year.
+  - To stay within your limits: for each category with a limit, what you have left against what you usually spend
+    from today to the end of the month.
+  - When you spend: what you spend on average on each day of the week, over the last 12 weeks.
+- Shop names. When you correct a name read from a receipt (say "CDS" to "Famila"), Receipt remembers it for the next
+  receipts from that shop. Names that differ only by "S.r.l.", "unipersonale" and the like are one shop, and the
+  suggestions show each shop once.
+
+### Changed
+- In the summary, tapping a category opens its expenses of the month. Transactions left the bottom bar: all expenses
+  open from "See all" under the recent ones.
+- The island allows a week away: at least 8 days in a row without expenses are always fine (before, if you recorded a
+  lot, as few as 5). Months not yet planted are checked again with the new rule.
+- Better category suggestions: new words for mechanics, tyres, car tax and insurance, Plenitude, TicketOne, OVS,
+  markets, barbers, hairdressers, laundries and the post office. On a tie the more specific word wins: "PlayStation
+  Store" is Leisure, not Shopping. Your starting categories get the new words too, and keep yours.
+- The app is lighter: about 70 MB instead of 124 MB.
+- A backup made with 0.5.0 can't be restored on 0.4.x.
+
 ## 0.4.1
 
 ### New
