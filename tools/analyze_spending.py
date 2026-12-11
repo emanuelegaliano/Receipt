@@ -3,6 +3,7 @@
 (le tabelle dell'app) e scrive analysis.json con i numeri per i grafici.
 
     python3 tools/analyze_spending.py datasets/synthetic_user
+    python3 tools/analyze_spending.py datasets/synthetic_user --forecast   # solo la previsione dell'app
 
 Cosa calcola:
   - riepilogo, calendario giornaliero, settimana tipo, anno su anno;
@@ -206,6 +207,67 @@ def days_left_model(pace, history=12, band=(5, 95)):
     return dict(days=days, error=[round(float(np.mean(errors[d])), 1) for d in days], months=len(errors[5]),
                 band=list(band), inside=round(float(np.mean(inside)), 3), width=round(float(np.mean(width))),
                 a=round(a, 2), b=round(b, 2))
+
+
+# Le spese fisse del generatore: nell'app sarebbero spese con "Ripeti".
+SYNTHETIC_RECURRING = {'Affitto', 'Fastweb', 'Iliad', 'Netflix', 'Spotify', 'Palestra FitLife'}
+
+
+def past_months_model(e, recurring=SYNTHETIC_RECURRING, histories=(1, 3, 12), big_share=0.2, sims=1000):
+    """Il modello dell'app (lib/data/forecast.dart, docs/FORECAST.md), tutte le
+    categorie: speso + mediana di quanto i mesi passati hanno speso da quel
+    giorno a fine mese (senza ricorrenti né spese grosse) + le grosse dello
+    stesso mese dell'anno prima + le ricorrenti in arrivo. Fascia 10-90%: il
+    resto del mese ricomposto con giorni passati dello stesso giorno della
+    settimana. Errore medio e quante volte il totale cade nella fascia, per
+    quanti mesi di storia."""
+    import calendar as cal
+    import random
+    e = e.assign(day=e['date'].dt.day, rec=e['merchant'].isin(recurring))
+    months = sorted(m for m in e['month'].unique() if m < 202611)
+    by = {m: e[e['month'] == m] for m in months}
+    nd = lambda m: cal.monthrange(m // 100, m % 100)[1]  # noqa: E731
+    total = {m: by[m]['eur'].sum() for m in months}
+
+    def forecast(m, d, hist):
+        x = by[m]
+        spent = x[x['day'] <= d]['eur'].sum()
+        big = big_share * float(np.median([by[h][~by[h]['rec']]['eur'].sum() for h in hist]))
+        rest = float(np.median([by[h][~by[h]['rec'] & (by[h]['eur'] < big) & (by[h]['day'] > d)]['eur'].sum()
+                                for h in hist]))
+        ly = by.get(m - 100) if (m - 100) in hist else None
+        big_ly = 0.0 if ly is None else ly[~ly['rec'] & (ly['eur'] >= big) & (ly['day'] > d)]['eur'].sum()
+        rec = x[x['rec'] & (x['day'] > d)]['eur'].sum()
+        pool = defaultdict(list)
+        for h in hist:
+            daily = by[h][~by[h]['rec']].groupby('day')['eur'].sum()
+            for k in range(1, nd(h) + 1):
+                pool[cal.weekday(h // 100, h % 100, k)].append(float(daily.get(k, 0)))
+        rng = random.Random(int(m) * 100 + d)
+        rests = sorted(sum(rng.choice(pool[cal.weekday(m // 100, m % 100, k)]) for k in range(d + 1, nd(m) + 1))
+                       for _ in range(sims))
+        expected = spent + rest + big_ly + rec
+        low = min(expected, spent + rec + rests[round((sims - 1) * 0.1)])
+        high = max(expected, spent + rec + big_ly + rests[round((sims - 1) * 0.9)])
+        return expected, low, high
+
+    days = [5, 10, 15, 20, 25]
+    out = []
+    for n_hist in histories:
+        errors, inside, width = defaultdict(list), [], []
+        tests = [m for i, m in enumerate(months) if i >= n_hist and (n_hist < 12 or m >= 202601)]
+        for m in tests:
+            i = months.index(m)
+            hist = months[i - n_hist:i]
+            for d in days:
+                c, lo, hi = forecast(m, d, hist)
+                errors[d].append(abs(c - total[m]))
+                inside.append(lo <= total[m] <= hi)
+                width.append(hi - lo)
+        out.append(dict(history=n_hist, months=len(tests), days=days,
+                        error=[round(float(np.mean(errors[d]))) for d in days],
+                        inside=round(float(np.mean(inside)), 3), width=round(float(np.mean(width)))))
+    return out
 
 
 def current_projection(pace, limit_eur):
@@ -706,6 +768,12 @@ def write_dashboard(folder: Path, r: dict, e) -> None:
 
 
 if __name__ == '__main__':
+    if len(sys.argv) == 3 and sys.argv[2] == '--forecast':
+        # Solo il modello della previsione dell'app, senza riscrivere i file.
+        for row in past_months_model(load(Path(sys.argv[1]))[0]):
+            print(f"storia {row['history']:2} mesi, {row['months']:2} mesi di prova: errore {row['error']} €, "
+                  f"nella fascia {row['inside']:.0%}, larga {row['width']} €")
+        sys.exit()
     if len(sys.argv) != 2:
         sys.exit(__doc__)
     r = main(Path(sys.argv[1]))

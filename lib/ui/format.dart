@@ -8,6 +8,10 @@ import 'l10n.dart';
 String formatCents(BuildContext context, int cents) =>
     NumberFormat.currency(locale: context.localeTag, symbol: '€', decimalDigits: 2).format(cents / 100);
 
+/// Euro arrotondati, per le stime: "207 €", "€207".
+String formatWholeEuros(BuildContext context, int cents) =>
+    NumberFormat.currency(locale: context.localeTag, symbol: '€', decimalDigits: 0).format((cents / 100).round());
+
 /// "12,50", "12.50", "€ 1.234,56" -> centesimi. null se non è un importo.
 int? parseCents(String input) {
   var s = input.replaceAll(RegExp(r'[€\s]'), '');

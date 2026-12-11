@@ -76,6 +76,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get navCategories => 'Categorie';
 
   @override
+  String get navTrends => 'Andamento';
+
+  @override
   String get addScanTitle => 'Fotografa uno scontrino';
 
   @override
@@ -1441,4 +1444,118 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get repeatMore => 'Uno in più';
+
+  @override
+  String get forecastTitle => 'A questo ritmo';
+
+  @override
+  String get forecastNotYet =>
+      'Arriva dopo il primo mese intero di spese: da lì migliora ogni mese.';
+
+  @override
+  String get trendsEmptyTitle => 'Ancora presto';
+
+  @override
+  String get trendsEmptyMessage =>
+      'Dopo due settimane di spese qui vedi in quali giorni spendi di più; dopo il primo mese intero, dove arriverà il mese.';
+
+  @override
+  String forecastExpected(String amount) {
+    return 'A fine mese circa $amount';
+  }
+
+  @override
+  String forecastRange(String low, String high) {
+    return 'Probabilmente tra $low e $high';
+  }
+
+  @override
+  String forecastBasedOn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Guarda i $count mesi passati',
+      one: 'Guarda solo il mese scorso: migliora con il tempo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get forecastThisMonth => 'Questo mese';
+
+  @override
+  String get forecastLegend => 'Previsione';
+
+  @override
+  String get forecastTouchHint => 'Tocca il grafico per leggere un giorno';
+
+  @override
+  String forecastTipSpent(String day, String amount) {
+    return '$day: speso $amount';
+  }
+
+  @override
+  String forecastTipExpected(String day, String amount) {
+    return '$day: previsti circa $amount';
+  }
+
+  @override
+  String forecastTipLastMonth(String month, String amount) {
+    return '$month: $amount';
+  }
+
+  @override
+  String get limitsTitle => 'Per restare nei limiti';
+
+  @override
+  String get limitsHint =>
+      'Quanto ti resta, contro quanto spendi di solito da qui a fine mese';
+
+  @override
+  String get limitsFits => 'ci sta';
+
+  @override
+  String get limitsOver => 'sfora';
+
+  @override
+  String get limitsLeft => 'quanto ti resta';
+
+  @override
+  String limitsShort(String amount) {
+    return 'mancano $amount';
+  }
+
+  @override
+  String limitsSpare(String amount) {
+    return 'avanzano $amount';
+  }
+
+  @override
+  String limitsAlreadyOver(String amount) {
+    return 'già oltre di $amount';
+  }
+
+  @override
+  String limitsSemantics(String category, String left, String usual) {
+    return '$category: ti restano $left, di solito ne spendi ancora $usual';
+  }
+
+  @override
+  String get weekdaysTitle => 'Quando spendi';
+
+  @override
+  String weekdaysSubtitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Media al giorno, ultime $count settimane',
+      one: 'Media al giorno, ultima settimana',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String weekdaysTop(String day, String amount) {
+    return 'Il giorno in cui spendi di più è $day: $amount in media';
+  }
 }

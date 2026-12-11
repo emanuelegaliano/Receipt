@@ -11,6 +11,7 @@ import 'expense_form_screen.dart';
 import 'format.dart';
 import 'l10n.dart';
 import 'scan_flow.dart';
+import 'trends_screen.dart';
 
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key});
@@ -127,7 +128,7 @@ class _HomeShellState extends State<HomeShell> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    // Il quadro del giorno sta dietro le schermate principali (le due schede
+    // Il quadro del giorno sta dietro le schermate principali (le tre schede
     // e i movimenti); le altre (impostazioni, moduli) restano su fondo pieno.
     return ArtBackground(
       child: Scaffold(
@@ -137,6 +138,9 @@ class _HomeShellState extends State<HomeShell> {
             // I movimenti non hanno una scheda: si aprono da "Vedi tutti" o
             // toccando una categoria nel Riepilogo.
             DashboardScreen(),
+            // Previsione, limiti e giorni della settimana: fuori dal Riepilogo,
+            // che resta breve.
+            TrendsScreen(),
             CategoriesScreen(),
           ],
         ),
@@ -153,6 +157,11 @@ class _HomeShellState extends State<HomeShell> {
               icon: const Icon(Icons.pie_chart_outline),
               selectedIcon: const Icon(Icons.pie_chart),
               label: l.navSummary,
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.insights_outlined),
+              selectedIcon: const Icon(Icons.insights),
+              label: l.navTrends,
             ),
             NavigationDestination(
               icon: const Icon(Icons.category_outlined),

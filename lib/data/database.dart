@@ -9,6 +9,7 @@ import 'package:sqlite3/common.dart' show CommonDatabase;
 
 import '../island/rules.dart';
 import '../security/vault.dart';
+import 'forecast.dart';
 import 'repeat.dart';
 
 export 'repeat.dart';
@@ -391,6 +392,48 @@ class AppDatabase extends _$AppDatabase {
 
   Future<void> forgetMerchantAlias(String fromKey) =>
       (delete(merchantAliases)..where((a) => a.fromKey.equals(fromKey))).go();
+
+  // --- A questo ritmo (lib/data/forecast.dart) ------------------------------
+
+  /// Quello che serve alla previsione del mese di [today]: le spese dei 12
+  /// mesi prima e di questo, la prima spesa registrata e le copie ricorrenti
+  /// ancora da aggiungere entro fine mese. Si aggiorna quando cambiano le spese.
+  Stream<ForecastInput> watchForecastInput(DateTime today) {
+    final from = DateTime(today.year, today.month - forecastMaxHistory);
+    final monthEnd = DateTime(today.year, today.month + 1);
+    final q = selectOnly(expenses)
+      ..addColumns([expenses.date, expenses.categoryId, expenses.amountCents, expenses.recurrenceId])
+      ..where(expenses.date.isBiggerOrEqualValue(from) & expenses.date.isSmallerThanValue(monthEnd));
+    return q.watch().asyncMap((rows) async {
+      final facts = [
+        for (final r in rows)
+          SpendFact(
+            r.read(expenses.date)!,
+            r.read(expenses.categoryId)!,
+            r.read(expenses.amountCents)!,
+            recurring: r.read(expenses.recurrenceId) != null,
+          ),
+      ];
+      return ForecastInput(facts, await firstExpenseDate(), await plannedCopies(today, monthEnd));
+    });
+  }
+
+  /// Le copie ricorrenti che l'app aggiungerà dopo [after] e prima di [until].
+  Future<List<PlannedCopy>> plannedCopies(DateTime after, DateTime until) async {
+    final active = await (select(recurrences)
+          ..where((r) => r.nextDate.isNotNull() & r.nextDate.isSmallerThanValue(until)))
+        .get();
+    final out = <PlannedCopy>[];
+    for (final r in active) {
+      final template = await latestOfRecurrence(r.id);
+      if (template == null) continue;
+      final repeat = Repeat(r.unit, r.every);
+      for (var next = r.nextDate!; next.isBefore(until); next = repeat.firstAfter(r.anchor, next)) {
+        if (next.isAfter(after)) out.add(PlannedCopy(next, template.categoryId, template.amountCents));
+      }
+    }
+    return out;
+  }
 
   // --- Isola (docs/ISLAND.md) ---------------------------------------------
 

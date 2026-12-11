@@ -37,13 +37,8 @@ hours, M days, L a week or more.
   not on the whole app. First a prototype of the summary screen, to check how
   text reads over a blurred painting, what glass looks like with the painting
   turned off (on a flat background it is only grey), and the speed on a real
-  mid-range phone. The bottom bar has two tabs since "Movimenti" left it:
-  decide whether it stays or Categorie moves elsewhere.
-- **[5 · M] "At this pace" in the monthly summary**: where the month will
-  probably end for the categories with a limit, with a band, next to the sum of
-  the limits. See [the model in detail](#at-this-pace-the-month-end-forecast)
-  below. Needs at least 2 closed months, and the model checked on real data
-  first ([Before building it](#before-building-it)).
+  mid-range phone. The bottom bar has three tabs: Riepilogo, Andamento and
+  Categorie.
 - **[4 · L] Rewind (year in review)**: a recap at the end of the year, in the
   style of Spotify Wrapped, computed on the phone: months within the limits,
   the category where spending dropped the most compared with the previous
@@ -62,91 +57,3 @@ hours, M days, L a week or more.
   phone is the manual export, which is not encrypted (`lib/data/backup.dart`).
 - **[2] On the 1-core emulator a scan takes over a minute** (about 3 s on a
   real phone). It only slows down testing.
-
-## "At this pace": the month-end forecast
-
-### What it shows
-
-In the summary of the current month, under the total, one line for the
-categories that have a limit (the same ones the island counts), for example on
-9 November:
-
-> At this pace about 680 € at the end of the month. Limits: 840 €.
-
-The band is drawn next to it. Shown from the 5th of the month: before that
-there is too little of the month to go on.
-
-### The model
-
-- `S`: spent so far this month in the categories with a limit, today included.
-- `L`: days left in the month after today.
-- Forecast: `S + a + b × L`.
-
-`a` and `b` come from the last 12 closed months. Each day `d` of each of those
-months is one point: `x` = days left after `d`, `y` = what was still spent from
-`d + 1` to the end of the month (month total minus spent up to `d`). Twelve
-months give about 360 points.
-
-The line is fitted with median regression (least absolute deviations), not
-least squares. A 438 € insurance or a 560 € hotel pulls a least-squares line
-up; the median line hardly moves. So the app does not need to know which
-expenses are one-offs. On the synthetic user it gives `a` = −24 € and `b` =
-24.4 € per day left, the same line that least squares gives once the one-offs
-are removed by hand.
-
-On the phone: iteratively reweighted least squares. Each round solves a 2×2
-weighted least-squares system in which every point weighs 1/|residual| (with
-at least 1 €); 50 rounds on 360 points take no time.
-
-Example, 9 November 2026: `S` = 194 €, `L` = 21, forecast 194 − 24 + 24.4 × 21
-≈ 682 €.
-
-### The band
-
-Residuals (`y − a − b × x`) of the points whose days left are within 2 of `L`;
-their 5th and 95th percentiles are added to the forecast. On the synthetic
-user the real total fell inside the band 82% of the time (72% with the 10th
-and 90th percentiles). It is 417 € wide on average: wide at the start of the
-month and mostly upwards, because past months had one-off expenses
-(410-1,150 € on 9 November), narrow towards the end.
-
-### History
-
-- The current month never enters the fit.
-- Only full months count: from the month after the first record.
-- At least 2 closed months, otherwise no forecast.
-- 12 months work better than 6: 118 € of error at mid-month instead of 135 €.
-- One-off expenses already paid are in `S`; future ones cannot be predicted
-  and are most of the error.
-
-### Accuracy
-
-Mean error on the month's real total (one-off expenses included), synthetic
-user, 16 months from September 2025 to October 2026:
-
-| Day of the month | 5 | 10 | 15 | 20 | 25 |
-|---|---|---|---|---|---|
-| This model | 194 € | 172 € | 118 € | 83 € | 39 € |
-| Spent + median remainder of the last 6 months | 269 € | 228 € | 131 € | 84 € | 42 € |
-| Linear pace (spent ÷ days gone × days in the month) | 281 € | 208 € | 191 € | 160 € | 64 € |
-
-Without one-off expenses this model misses by 82 € at mid-month.
-
-### Tried and dropped
-
-Measured with one-off expenses left out, error at mid-month, against 86 € for
-the same days-left line fitted with least squares on all the history:
-
-- More variables (Saturdays left, spent so far, average of the last three
-  months): 91-95 €. Their coefficients come out near zero or only add noise.
-- A straight line through the current month's own days: 112 € (184 € on the
-  10th).
-- The month total regressed on spent so far, one regression per day: 84 €
-  with all the history, 103 € with six months.
-
-### Before building it
-
-The synthetic data has the habits chosen for it (groceries on Saturday, rent
-on the 2nd). `days_left_model` in `tools/analyze_spending.py` measures the
-error and the band; repeat it on real data, with the tables of a backup's
-`receipt.sqlite` exported to the same CSVs.

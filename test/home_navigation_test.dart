@@ -14,6 +14,7 @@ import 'package:receipt_app/security/vault.dart';
 import 'package:receipt_app/ui/dashboard_screen.dart';
 import 'package:receipt_app/ui/expenses_screen.dart';
 import 'package:receipt_app/ui/home_shell.dart';
+import 'package:receipt_app/ui/trends_screen.dart';
 import 'package:receipt_app/ui/widgets.dart';
 import 'package:receipt_app/update/updater.dart';
 
@@ -72,10 +73,11 @@ void main() {
   Finder tilesInList() => find.descendant(of: find.byType(ExpensesScreen), matching: find.byType(ExpenseTile));
   Finder appBarTitle(String text) => find.descendant(of: find.byType(AppBar), matching: find.text(text));
 
-  testWidgets('nella barra Riepilogo e Categorie; "Vedi tutti" apre i movimenti e si torna indietro', (tester) async {
+  testWidgets('nella barra Riepilogo, Andamento e Categorie; "Vedi tutti" apre i movimenti e si torna indietro', (tester) async {
     await pumpHome(tester);
-    expect(find.byType(NavigationDestination), findsNWidgets(2));
+    expect(find.byType(NavigationDestination), findsNWidgets(3));
     expect(find.widgetWithText(NavigationDestination, 'Riepilogo'), findsOneWidget);
+    expect(find.widgetWithText(NavigationDestination, 'Andamento'), findsOneWidget);
     expect(find.widgetWithText(NavigationDestination, 'Categorie'), findsOneWidget);
     expect(find.widgetWithText(NavigationDestination, 'Movimenti'), findsNothing);
 
@@ -90,6 +92,22 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(ExpensesScreen), findsNothing);
     expect(find.byType(NavigationBar), findsOneWidget);
+    await finish(tester);
+  });
+
+  testWidgets('la previsione e "Quando spendi" stanno in Andamento, non nel Riepilogo', (tester) async {
+    await pumpHome(tester);
+    expect(find.text('A questo ritmo', skipOffstage: false), findsOneWidget, reason: 'solo nella scheda nascosta');
+    expect(find.descendant(of: find.byType(DashboardScreen), matching: find.textContaining('A questo ritmo')), findsNothing);
+    expect(find.descendant(of: find.byType(DashboardScreen), matching: find.text('Quando spendi')), findsNothing);
+
+    await tester.tap(find.widgetWithText(NavigationDestination, 'Andamento'));
+    await tester.pumpAndSettle();
+    final trends = find.byType(TrendsScreen);
+    expect(find.descendant(of: trends, matching: find.text('A questo ritmo')), findsOneWidget);
+    expect(find.descendant(of: trends, matching: find.textContaining('A fine mese circa')), findsOneWidget);
+    expect(find.descendant(of: trends, matching: find.text('Per restare nei limiti')), findsOneWidget);
+    expect(find.descendant(of: trends, matching: find.text('Quando spendi')), findsOneWidget);
     await finish(tester);
   });
 

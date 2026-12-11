@@ -22,6 +22,7 @@
   "navSummary": "Riepilogo",
   "navTransactions": "Movimenti",
   "navCategories": "Categorie",
+  "navTrends": "Andamento",
   "addScanTitle": "Fotografa uno scontrino",
   "addScanSubtitle": "Importo, data ed esercente letti in automatico",
   "addGalleryTitle": "Scegli dalla galleria",
@@ -967,5 +968,135 @@
   "deleteOnlyThis": "Solo questa",
   "deleteAlsoNext": "Anche le prossime",
   "repeatLess": "Uno in meno",
-  "repeatMore": "Uno in più"
+  "repeatMore": "Uno in più",
+  "forecastTitle": "A questo ritmo",
+  "forecastNotYet": "Arriva dopo il primo mese intero di spese: da lì migliora ogni mese.",
+  "trendsEmptyTitle": "Ancora presto",
+  "trendsEmptyMessage": "Dopo due settimane di spese qui vedi in quali giorni spendi di più; dopo il primo mese intero, dove arriverà il mese.",
+  "forecastExpected": "A fine mese circa {amount}",
+  "@forecastExpected": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "forecastRange": "Probabilmente tra {low} e {high}",
+  "@forecastRange": {
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "forecastBasedOn": "{count, plural, =1{Guarda solo il mese scorso: migliora con il tempo} other{Guarda i {count} mesi passati}}",
+  "@forecastBasedOn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "forecastThisMonth": "Questo mese",
+  "forecastLegend": "Previsione",
+  "forecastTouchHint": "Tocca il grafico per leggere un giorno",
+  "forecastTipSpent": "{day}: speso {amount}",
+  "@forecastTipSpent": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "forecastTipExpected": "{day}: previsti circa {amount}",
+  "@forecastTipExpected": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "forecastTipLastMonth": "{month}: {amount}",
+  "@forecastTipLastMonth": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "limitsTitle": "Per restare nei limiti",
+  "limitsHint": "Quanto ti resta, contro quanto spendi di solito da qui a fine mese",
+  "limitsFits": "ci sta",
+  "limitsOver": "sfora",
+  "limitsLeft": "quanto ti resta",
+  "limitsShort": "mancano {amount}",
+  "@limitsShort": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "limitsSpare": "avanzano {amount}",
+  "@limitsSpare": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "limitsAlreadyOver": "già oltre di {amount}",
+  "@limitsAlreadyOver": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "limitsSemantics": "{category}: ti restano {left}, di solito ne spendi ancora {usual}",
+  "@limitsSemantics": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "left": {
+        "type": "String"
+      },
+      "usual": {
+        "type": "String"
+      }
+    }
+  },
+  "weekdaysTitle": "Quando spendi",
+  "weekdaysSubtitle": "{count, plural, =1{Media al giorno, ultima settimana} other{Media al giorno, ultime {count} settimane}}",
+  "@weekdaysSubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "weekdaysTop": "Il giorno in cui spendi di più è {day}: {amount} in media",
+  "@weekdaysTop": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  }
 }
