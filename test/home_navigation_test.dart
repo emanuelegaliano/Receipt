@@ -187,8 +187,10 @@ void main() {
     double fade(Finder of) => tester.widget<FadeTransition>(find.ancestor(of: of, matching: find.byType(FadeTransition)).first).opacity.value;
 
     await tester.tap(find.byTooltip('Aggiungi'));
-    // A 70 ms dei 250 dell'apertura: il cerchio della fotocamera c'è già, la sua scritta non ancora.
+    // Un fotogramma per la foto della pagina (il vetro del menu), uno per aprirlo.
     await tester.pump();
+    await tester.pump();
+    // A 70 ms dei 250 dell'apertura: il cerchio della fotocamera c'è già, la sua scritta non ancora.
     await tester.pump(const Duration(milliseconds: 70));
     expect(fade(find.byIcon(Icons.photo_camera_outlined)), greaterThan(0.5));
     expect(fade(find.text('Fotografa uno scontrino')), 0);

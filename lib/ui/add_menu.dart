@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
@@ -25,12 +26,21 @@ class AddMenuItem {
 ///
 /// Gli stessi tempi del foglio dal basso che c'era prima: 250 ms per aprire,
 /// 200 per chiudere, all'inverso (prima rientrano le scritte, poi i cerchi).
+///
+/// Dietro c'è un solo vetro: la pagina fotografata e sfocata una volta sola
+/// ([frostedSnapshot]), e sopra cerchi, scritte e × sono solo veli.
 Future<void> showAddMenu(BuildContext context, {required Rect anchor, required List<AddMenuItem> items}) async {
   final still = MediaQuery.disableAnimationsOf(context);
+  final frost = glassAvailable(context) ? await frostedSnapshot() : null;
+  if (!context.mounted) {
+    frost?.dispose();
+    return;
+  }
   final chosen = await Navigator.of(context).push(
     _AddMenuRoute(
       anchor: anchor,
       items: items,
+      frost: frost,
       barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
       still: still,
     ),
@@ -41,8 +51,15 @@ Future<void> showAddMenu(BuildContext context, {required Rect anchor, required L
 class _AddMenuRoute extends PopupRoute<AddMenuItem> {
   final Rect anchor;
   final List<AddMenuItem> items;
+  final ui.Image? frost;
   final bool still;
-  _AddMenuRoute({required this.anchor, required this.items, required this.barrierLabel, required this.still});
+  _AddMenuRoute({
+    required this.anchor,
+    required this.items,
+    required this.frost,
+    required this.barrierLabel,
+    required this.still,
+  });
 
   @override
   final String barrierLabel;
@@ -50,8 +67,16 @@ class _AddMenuRoute extends PopupRoute<AddMenuItem> {
   @override
   bool get barrierDismissible => true;
 
+  // Il fondo scuro lo disegna il menu, sopra la foto sfocata
+  // ([FrostedBackdrop]): quello della barriera starebbe sotto la foto.
   @override
-  Color get barrierColor => Colors.black.withValues(alpha: 0.4);
+  Color? get barrierColor => null;
+
+  @override
+  void dispose() {
+    frost?.dispose();
+    super.dispose();
+  }
 
   // Con le animazioni spente nel telefono il menu compare e sparisce subito.
   @override
@@ -62,15 +87,16 @@ class _AddMenuRoute extends PopupRoute<AddMenuItem> {
 
   @override
   Widget buildPage(BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation) {
-    return _AddMenu(anchor: anchor, items: items, animation: animation);
+    return _AddMenu(anchor: anchor, items: items, frost: frost, animation: animation);
   }
 }
 
 class _AddMenu extends StatelessWidget {
   final Rect anchor;
   final List<AddMenuItem> items;
+  final ui.Image? frost;
   final Animation<double> animation;
-  const _AddMenu({required this.anchor, required this.items, required this.animation});
+  const _AddMenu({required this.anchor, required this.items, required this.frost, required this.animation});
 
   // I tempi dentro i 250 ms dell'apertura, in millisecondi: ogni cerchio parte
   // 30 ms dopo quello sotto e cresce in 120; le scritte partono a 90 e
@@ -86,42 +112,53 @@ class _AddMenu extends StatelessWidget {
     final size = MediaQuery.sizeOf(context);
     final l = MaterialLocalizations.of(context);
     const circle = 48.0;
-    return Stack(
-      children: [
-        Positioned(
-          // I cerchi in colonna sopra il +, centrati su di lui.
-          right: size.width - anchor.right + (anchor.width - circle) / 2,
-          bottom: size.height - anchor.top + 12,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              // Dall'alto: l'ultima scelta in cima, la prima vicino al +.
-              for (var i = items.length - 1; i >= 0; i--) ...[
-                _Option(
-                  item: items[i],
-                  circle: circle,
-                  icon: _at(i * _step, 120, Curves.easeOutBack),
-                  iconFade: _at(i * _step, 80, Curves.easeOut),
-                  label: _at(90 + i * _step, 100, Curves.easeOutCubic),
-                ),
-                if (i > 0) const SizedBox(height: 10),
-              ],
-            ],
-          ),
-        ),
-        // La × sta dove stava il +, sopra il fondo scuro.
-        Positioned.fromRect(
-          rect: anchor,
-          child: AnimatedBuilder(
-            animation: animation,
-            builder: (context, _) => AddCircleButton(
-              tooltip: l.closeButtonTooltip,
-              turns: Curves.easeOut.transform(animation.value) / 8,
-              onPressed: () => Navigator.pop(context),
+    // Un solo vetro per tutto il menu: la pagina sfocata compare mentre si
+    // scurisce, e cerchi, scritte e × sono solo veli sopra.
+    return FrostedBehind(
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: FrostedBackdrop(
+              image: frost,
+              amount: _at(0, _total, Curves.easeOut),
+              dim: Colors.black.withValues(alpha: 0.4),
             ),
           ),
-        ),
-      ],
+          Positioned(
+            // I cerchi in colonna sopra il +, centrati su di lui.
+            right: size.width - anchor.right + (anchor.width - circle) / 2,
+            bottom: size.height - anchor.top + 12,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                // Dall'alto: l'ultima scelta in cima, la prima vicino al +.
+                for (var i = items.length - 1; i >= 0; i--) ...[
+                  _Option(
+                    item: items[i],
+                    circle: circle,
+                    icon: _at(i * _step, 120, Curves.easeOutBack),
+                    iconFade: _at(i * _step, 80, Curves.easeOut),
+                    label: _at(90 + i * _step, 100, Curves.easeOutCubic),
+                  ),
+                  if (i > 0) const SizedBox(height: 10),
+                ],
+              ],
+            ),
+          ),
+          // La × sta dove stava il +, sopra il fondo scuro.
+          Positioned.fromRect(
+            rect: anchor,
+            child: AnimatedBuilder(
+              animation: animation,
+              builder: (context, _) => AddCircleButton(
+                tooltip: l.closeButtonTooltip,
+                turns: Curves.easeOut.transform(animation.value) / 8,
+                onPressed: () => Navigator.pop(context),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

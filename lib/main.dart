@@ -144,7 +144,8 @@ class ReceiptApp extends StatelessWidget {
           theme: appTheme(appearance.seed, Brightness.light),
           darkTheme: appTheme(appearance.seed, Brightness.dark),
           themeMode: appearance.mode,
-          builder: (context, child) => LockGate(lock: AppServices.of(context).lock, child: child!),
+          // FrostSource: da qui il menu del + fotografa la pagina per il suo vetro.
+          builder: (context, child) => FrostSource(child: LockGate(lock: AppServices.of(context).lock, child: child!)),
           locale: appearance.locale,
           supportedLocales: AppLocalizations.supportedLocales,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
