@@ -2,6 +2,12 @@
 
 What changes in Receipt, one section per published version.
 
+## 0.6.1
+
+### Fixed
+- Scrolling and animations are smooth again. In 0.6.0 the glass of the bars and of the + reworked the whole screen
+  on every frame to make the colours behind it livelier; now each glass does it only where it is, and looks the same.
+
 ## 0.6.0
 
 ### New

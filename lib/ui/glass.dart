@@ -8,8 +8,8 @@ import 'package:flutter/rendering.dart';
 /// bordi, piegato come da una lente spessa; sopra c'è un velo del colore della
 /// superficie. Si vede che sotto c'è qualcosa, ma non si legge.
 ///
-/// La lente è uno shader e c'è solo con Impeller: senza, resta la sfocatura,
-/// un po' più forte.
+/// La lente è uno shader e c'è solo con Impeller; ravviva anche i colori. Senza,
+/// resta la sfocatura, un po' più forte, e i colori restano come sono.
 ui.FragmentProgram? _lens;
 
 /// Carica lo shader della lente. Da chiamare una volta, prima di runApp.
@@ -99,23 +99,46 @@ class GlassSurface extends StatelessWidget {
         borderRadius.resolve(Directionality.maybeOf(context)).topLeft.x,
       _ => null,
     };
+    final shapeClip = ShapeBorderClipper(shape: shape);
+    // Il velo è il Material stesso: le increspature del tocco (righe dei
+    // fogli, scelte del menu) si disegnano sopra, non sotto il velo.
+    final veiled = ClipPath(
+      clipper: shapeClip,
+      child: Material(color: veil, surfaceTintColor: Colors.transparent, child: child),
+    );
+    final backdrop = _Backdrop(
+      blur: blur,
+      lens: lens?.fragmentShader(),
+      radius: radius,
+      dpr: MediaQuery.devicePixelRatioOf(context),
+      child: veiled,
+    );
     return CustomPaint(
       // L'ombra solo fuori dalla forma: sotto il vetro scurirebbe lo sfondo.
       painter: _OuterShadow(shape: shape, color: scheme.shadow.withValues(alpha: dark ? 0.5 : 0.18)),
-      child: ClipPath(
-        clipper: ShapeBorderClipper(shape: shape),
-        child: _Backdrop(
-          blur: blur,
-          lens: lens?.fragmentShader(),
-          radius: radius,
-          dpr: MediaQuery.devicePixelRatioOf(context),
-          // Il velo è il Material stesso: le increspature del tocco (righe dei
-          // fogli, scelte del menu) si disegnano sopra, non sotto il velo.
-          child: Material(color: veil, surfaceTintColor: Colors.transparent, child: child),
-        ),
-      ),
+      // Il telefono sfoca solo dentro il ritaglio. Senza lente basta la forma.
+      // Con la lente serve un margine intorno: vicino al bordo la lente prende
+      // lo sfondo appena fuori, e fuori dalla forma lascia tutto com'è.
+      child: lens == null
+          ? ClipPath(clipper: shapeClip, child: backdrop)
+          : ClipRect(clipper: const _Around(_lensStrength * 1.2), child: backdrop),
     );
   }
+}
+
+/// Di quanto la lente sposta al massimo lo sfondo sul bordo, in punti.
+const _lensStrength = 20.0;
+
+/// Il rettangolo della superficie, allargato di [margin] da ogni lato.
+class _Around extends CustomClipper<Rect> {
+  final double margin;
+  const _Around(this.margin);
+
+  @override
+  Rect getClip(Size size) => (Offset.zero & size).inflate(margin);
+
+  @override
+  bool shouldReclip(_Around oldClipper) => oldClipper.margin != margin;
 }
 
 /// Lo sfondo sfocato e piegato dalla lente. La lente ha bisogno di sapere dov'è
@@ -144,20 +167,6 @@ class _Backdrop extends SingleChildRenderObjectWidget {
   }
 }
 
-/// Satura i colori di quello che sta sotto il vetro (1 = com'è, qui 1,8).
-final _vivid = _saturation(1.8);
-
-ui.ColorFilter _saturation(double s) {
-  // I pesi della luminosità: la saturazione cambia senza schiarire o scurire.
-  const r = 0.2126, g = 0.7152, b = 0.0722;
-  final k = 1 - s;
-  return ui.ColorFilter.matrix(<double>[
-    r * k + s, g * k, b * k, 0, 0, //
-    r * k, g * k + s, b * k, 0, 0, //
-    r * k, g * k, b * k + s, 0, 0, //
-    0, 0, 0, 1, 0,
-  ]);
-}
 
 class _RenderBackdrop extends RenderProxyBox {
   double blur;
@@ -193,12 +202,13 @@ class _RenderBackdrop extends RenderProxyBox {
         ..setFloat(6, r)
         // La fascia vicino al bordo che piega lo sfondo e quanto lo sposta.
         ..setFloat(7, 12 * scale * dpr)
-        ..setFloat(8, 20 * scale * dpr);
+        ..setFloat(8, _lensStrength * scale * dpr);
+      // La lente ravviva anche i colori, che il velo sopra spegnerebbe: lì
+      // dentro e non con un filtro in più, che sul telefono costava 2 ms per
+      // vetro a ogni fotogramma.
       // Prima la sfocatura, poi la lente: così la piega sul bordo resta netta.
       filter = ui.ImageFilter.compose(outer: ui.ImageFilter.shader(lens), inner: soft);
     }
-    // Alla fine i colori più vivi: il velo sopra li spegnerebbe.
-    filter = ui.ImageFilter.compose(outer: _vivid, inner: filter);
     layer ??= BackdropFilterLayer();
     layer!.filter = filter;
     context.pushLayer(layer!, super.paint, offset);
