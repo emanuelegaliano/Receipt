@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:receipt_app/ui/add_menu.dart';
 import 'package:receipt_app/ui/app_theme.dart';
 import 'package:receipt_app/ui/floating_bar.dart';
 import 'package:receipt_app/ui/floating_sheet.dart';
@@ -122,6 +123,46 @@ void main() {
     await tester.pumpAndSettle();
     expect(pill().width, moreOrLessEquals(start.width, epsilon: 0.5));
     expect(pill().center.dx, moreOrLessEquals(centerOf('Tre'), epsilon: 1));
+  });
+
+  testWidgets('il menu del + ha un solo vetro: la pagina sfocata una volta, e sopra solo veli', (tester) async {
+    tester.view.physicalSize = screen;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    var chosen = 0;
+    await tester.pumpWidget(MaterialApp(
+      theme: appTheme(const Color(0xFF2E7D32), Brightness.light),
+      builder: (context, child) => FrostSource(child: child!),
+      home: Builder(
+        builder: (context) => Scaffold(
+          body: Center(
+            child: TextButton(
+              onPressed: () => showAddMenu(
+                context,
+                anchor: const Rect.fromLTWH(320, 700, 64, 64),
+                items: [AddMenuItem(icon: Icons.edit, label: 'A mano', hint: '', onSelected: () => chosen++)],
+              ),
+              child: const Text('Apri'),
+            ),
+          ),
+        ),
+      ),
+    ));
+    await tester.tap(find.text('Apri'));
+    await tester.pumpAndSettle();
+
+    // Dietro i pezzi c'è la foto della pagina, già sfocata.
+    final photo = tester.widget<RawImage>(find.descendant(of: find.byType(FrostedBackdrop), matching: find.byType(RawImage)));
+    expect(photo.image, isNotNull);
+    // I pezzi del menu non hanno un vetro loro: nessun filtro sullo sfondo.
+    final menu = find.byType(FrostedBehind);
+    expect(find.descendant(of: menu, matching: find.byWidgetPredicate((w) => w.runtimeType.toString() == '_Backdrop')), findsNothing);
+    expect(find.descendant(of: menu, matching: find.byType(GlassSurface)), findsNWidgets(3));
+
+    await tester.tap(find.text('A mano'));
+    await tester.pumpAndSettle();
+    expect(find.byType(FrostedBackdrop), findsNothing);
+    expect(chosen, 1);
   });
 
   testWidgets('con la tastiera aperta il foglio le sta sopra', (tester) async {

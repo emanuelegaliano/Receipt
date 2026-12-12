@@ -36,6 +36,88 @@ class GlassScope extends InheritedWidget {
   bool updateShouldNotify(GlassScope old) => old.art != art;
 }
 
+/// Dice alle superfici qui sotto che lo sfondo è già sfocato, una volta per
+/// tutte ([frostedSnapshot]): basta il velo, senza un vetro loro. Ogni vetro è
+/// un passaggio in più su tutto quello che è già disegnato, a ogni fotogramma:
+/// i sette del menu del +, tutti insieme, lo facevano scattare.
+class FrostedBehind extends InheritedWidget {
+  const FrostedBehind({super.key, required super.child});
+
+  static bool of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<FrostedBehind>() != null;
+
+  @override
+  bool updateShouldNotify(FrostedBehind old) => false;
+}
+
+/// Il punto da cui si fotografa la pagina per il vetro unico ([frostedSnapshot]):
+/// tutta l'app, con le finestre che si aprono sopra.
+final _frostSource = GlobalKey();
+
+/// Avvolge tutta l'app: da qui [frostedSnapshot] fotografa la pagina.
+class FrostSource extends StatelessWidget {
+  final Widget child;
+  const FrostSource({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) => RepaintBoundary(key: _frostSource, child: child);
+}
+
+/// La sfocatura del vetro unico, in punti.
+const _frostSigma = 10.0;
+
+/// La pagina com'è adesso, rimpicciolita e sfocata una volta sola: il vetro
+/// unico dietro il menu del +. Una sfocatura dal vivo di tutto lo schermo va
+/// rifatta a ogni fotogramma, anche se sotto non si muove niente; questa è
+/// un'immagine già pronta, e disegnarla non costa quasi nulla. Aspetta che la
+/// pagina sia disegnata (al massimo un fotogramma). Null se non c'è niente da
+/// fotografare (nei test, senza [FrostSource]).
+Future<ui.Image?> frostedSnapshot() async {
+  await WidgetsBinding.instance.endOfFrame;
+  final source = _frostSource.currentContext?.findRenderObject();
+  if (source is! RenderRepaintBoundary || !source.hasSize || source.size.isEmpty) return null;
+  // Metà dei punti, cioè un sesto dei pixel del telefono: tanto poi si sfoca.
+  const ratio = 0.5;
+  final page = source.toImageSync(pixelRatio: ratio);
+  final recorder = ui.PictureRecorder();
+  Canvas(recorder).drawImage(
+    page,
+    Offset.zero,
+    Paint()..imageFilter = ui.ImageFilter.blur(sigmaX: _frostSigma * ratio, sigmaY: _frostSigma * ratio, tileMode: TileMode.mirror),
+  );
+  final picture = recorder.endRecording();
+  final frosted = picture.toImageSync(page.width, page.height);
+  picture.dispose();
+  page.dispose();
+  return frosted;
+}
+
+/// Il fondo del menu del +: la foto sfocata della pagina ([frostedSnapshot]),
+/// se c'è, e sopra il velo scuro; compaiono insieme, quanto dice [amount] (da
+/// 0 a 1). Non riceve i tocchi.
+class FrostedBackdrop extends StatelessWidget {
+  final ui.Image? image;
+  final Animation<double> amount;
+  final Color dim;
+  const FrostedBackdrop({super.key, required this.image, required this.amount, required this.dim});
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (image != null)
+            RawImage(image: image, fit: BoxFit.fill, filterQuality: FilterQuality.medium, opacity: amount),
+          AnimatedBuilder(
+            animation: amount,
+            builder: (context, _) => ColoredBox(color: dim.withValues(alpha: dim.a * amount.value)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// Una superficie sospesa: capsula, cerchio o foglio ([shape]). [tint] è il
 /// suo colore, pieno o come velo sul vetro.
 ///
@@ -100,6 +182,22 @@ class GlassSurface extends StatelessWidget {
       _ => null,
     };
     final shapeClip = ShapeBorderClipper(shape: shape);
+    final shadow = _OuterShadow(shape: shape, color: scheme.shadow.withValues(alpha: dark ? 0.5 : 0.18));
+    if (FrostedBehind.of(context)) {
+      // Lo sfondo è già sfocato: solo il velo, con un filo di luce sul bordo
+      // al posto di quella che raccoglierebbe la lente.
+      final rim = Colors.white.withValues(alpha: dark ? 0.14 : 0.5);
+      return CustomPaint(
+        painter: shadow,
+        child: Material(
+          color: veil,
+          surfaceTintColor: Colors.transparent,
+          shape: shape.copyWith(side: BorderSide(color: rim, width: 0.8)),
+          clipBehavior: Clip.antiAlias,
+          child: child,
+        ),
+      );
+    }
     // Il velo è il Material stesso: le increspature del tocco (righe dei
     // fogli, scelte del menu) si disegnano sopra, non sotto il velo.
     final veiled = ClipPath(
@@ -115,7 +213,7 @@ class GlassSurface extends StatelessWidget {
     );
     return CustomPaint(
       // L'ombra solo fuori dalla forma: sotto il vetro scurirebbe lo sfondo.
-      painter: _OuterShadow(shape: shape, color: scheme.shadow.withValues(alpha: dark ? 0.5 : 0.18)),
+      painter: shadow,
       // Il telefono sfoca solo dentro il ritaglio. Senza lente basta la forma.
       // Con la lente serve un margine intorno: vicino al bordo la lente prende
       // lo sfondo appena fuori, e fuori dalla forma lascia tutto com'è.

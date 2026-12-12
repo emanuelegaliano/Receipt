@@ -2,6 +2,13 @@
 
 What changes in Receipt, one section per published version.
 
+## 0.6.2
+
+### Fixed
+- The + menu opens and closes smoothly, the first time too. Its circles, labels and x were seven glasses, each
+  blurring the screen behind it again on every frame; now the page behind the menu is photographed and blurred once,
+  when it opens, and the pieces sit on it as veils. The whole page behind the menu looks frosted.
+
 ## 0.6.1
 
 ### Fixed
